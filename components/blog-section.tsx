@@ -61,14 +61,13 @@ export function BlogSection({ data = blogData }: BlogSectionProps) {
 
   return (
     <div className="space-y-6 md:space-y-8">
-      <div>
-        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">Blog</h2>
-        <div className="w-10 h-1 bg-accent rounded-full mb-6" />
-      </div>
-
-      {/* Busca e filtro por tags */}
-      <div className="space-y-4">
-        <div className="relative">
+      {/* Título com a busca ao lado (empilha no celular) */}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">Blog</h2>
+          <div className="w-10 h-1 bg-accent rounded-full" />
+        </div>
+        <div className="relative w-full sm:flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
           <input
             type="search"
@@ -79,7 +78,10 @@ export function BlogSection({ data = blogData }: BlogSectionProps) {
             className="w-full h-10 pl-9 pr-3 rounded-lg bg-secondary border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent transition-colors"
           />
         </div>
+      </div>
 
+      {/* Filtro por tags */}
+      <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por tags">
           {tagsExibidas.map(({ tag, total }) => {
             const ativa = tagsSelecionadas.includes(tag)
