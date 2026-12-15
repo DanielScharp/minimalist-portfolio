@@ -4,7 +4,7 @@ import { author } from "./author"
 export const cleanCodePost: BlogPost = {
   title: "Clean Code na prática: nomes, funções pequenas e responsabilidade única em C#",
   category: "Boas práticas",
-  date: "2026-12-15 18:00:00",
+  date: "2022-10-18 09:00:00",
   image: "/blog/clean-code.svg",
   excerpt: "Clean Code não é estética: é reduzir o custo de ler e mudar o código. Veja, com um antes e depois em C#, como nomes claros, funções pequenas e responsabilidade única transformam um método confuso em algo que qualquer pessoa do time entende.",
   tags: ["Clean Code", "C#", ".NET", "Refatoração", "Boas práticas"],

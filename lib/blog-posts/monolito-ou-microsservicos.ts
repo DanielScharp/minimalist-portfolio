@@ -4,7 +4,7 @@ import { author } from "./author"
 export const monolitoMicrosservicosPost: BlogPost = {
   title: "Monólito ou microsserviços? Os custos escondidos e por que o monólito modular costuma ser o melhor começo",
   category: "Arquitetura",
-  date: "2026-12-15 16:00:00",
+  date: "2025-09-16 09:00:00",
   image: "/blog/monolito-microsservicos.svg",
   excerpt: "Microsserviços resolvem problemas reais, mas cobram caro: rede, consistência, observabilidade e operação. Entenda quando cada arquitetura faz sentido e como um monólito modular bem feito prepara o terreno para extrair serviços no futuro.",
   tags: ["Microsserviços", "Arquitetura", ".NET", "Monólito Modular", "System Design"],
@@ -133,11 +133,6 @@ public static class CatalogoModule
         title: ".NET Microservices: Architecture for Containerized .NET Applications",
         source: "Microsoft Learn",
         url: "https://learn.microsoft.com/en-us/dotnet/architecture/microservices/",
-      },
-      {
-        title: "Arquitetura - Por que Monolitos Modulares são Melhores Pontos de Partida",
-        source: "Macoratti.net",
-        url: "https://macoratti.net/26/08/net_whymonolitharebetterthanmicrosservices1.html",
       },
       {
         title: "Projeto - Monolítico, Monolítico Modular e Microsserviços",

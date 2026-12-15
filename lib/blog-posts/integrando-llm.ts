@@ -4,7 +4,7 @@ import { author } from "./author"
 export const integrandoLlmPost: BlogPost = {
   title: "Integrando um LLM numa aplicação .NET e Node: exemplo prático com custo e segurança sob controle",
   category: "Inteligência Artificial",
-  date: "2026-12-15 13:00:00",
+  date: "2026-11-17 09:00:00",
   image: "/blog/integrando-llm.svg",
   excerpt: "Chamar a API de um modelo de linguagem é fácil. Colocar isso em produção sem vazar chave, estourar o orçamento ou abrir brecha para prompt injection exige mais cuidado. Um passo a passo com Microsoft.Extensions.AI no ASP.NET Core e um front-end em JavaScript.",
   tags: ["IA", "LLM", ".NET", "Node.js", "Microsoft.Extensions.AI", "Segurança"],

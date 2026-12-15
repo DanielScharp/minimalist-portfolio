@@ -4,7 +4,7 @@ import { author } from "./author"
 export const solidPost: BlogPost = {
   title: "SOLID sem decoreba: o problema real que cada princípio resolve",
   category: "Arquitetura",
-  date: "2026-12-15 17:00:00",
+  date: "2023-05-09 09:00:00",
   image: "/blog/solid.svg",
   excerpt: "Todo mundo sabe recitar o que significa cada letra do SOLID. Poucos conseguem explicar qual dor cada princípio resolve. Aqui vai um exemplo concreto em C# para cada um, com o sintoma, a correção e quando não vale a pena aplicar.",
   tags: ["SOLID", "C#", "Orientação a Objetos", "Arquitetura", "Boas práticas"],

@@ -4,7 +4,7 @@ import { author } from "./author"
 export const comunicacaoMicrosservicosPost: BlogPost = {
   title: "Comunicação entre microsserviços: REST, gRPC, mensageria e o padrão Saga",
   category: "Arquitetura",
-  date: "2026-12-15 15:00:00",
+  date: "2026-02-10 09:00:00",
   image: "/blog/comunicacao-microsservicos.svg",
   excerpt: "Como serviços conversam define a resiliência do sistema inteiro. Veja quando usar REST, gRPC ou mensageria com RabbitMQ e Kafka, o que é consistência eventual e como o padrão Saga substitui a transação distribuída.",
   tags: ["Microsserviços", "gRPC", "RabbitMQ", "Kafka", "Saga", ".NET"],

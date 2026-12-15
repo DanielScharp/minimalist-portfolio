@@ -4,7 +4,7 @@ import { author } from "./author"
 export const iaNoDiaADiaPost: BlogPost = {
   title: "Como uso IA no meu dia a dia como dev: onde acelera, onde erra e como revisar o código gerado",
   category: "Inteligência Artificial",
-  date: "2026-12-15 14:00:00",
+  date: "2026-06-09 09:00:00",
   image: "/blog/ia-no-dia-a-dia.svg",
   excerpt: "Assistentes de IA já fazem parte do fluxo de trabalho da maioria dos devs, mas usar bem é diferente de só usar. Um guia prático sobre onde a IA realmente economiza tempo, os erros mais comuns que ela comete e o checklist que aplico antes de aceitar qualquer código gerado.",
   tags: ["IA", "Produtividade", "GitHub Copilot", "Code Review", "Segurança"],

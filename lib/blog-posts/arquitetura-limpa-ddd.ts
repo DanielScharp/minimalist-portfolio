@@ -4,7 +4,7 @@ import { author } from "./author"
 export const arquiteturaLimpaDddPost: BlogPost = {
   title: "Arquitetura Limpa e DDD para iniciantes: camadas, entidades e como organizar um projeto ASP.NET",
   category: "Arquitetura",
-  date: "2026-12-15 11:00:00",
+  date: "2025-03-18 09:00:00",
   image: "/blog/arquitetura-limpa-ddd.svg",
   excerpt: "Arquitetura Limpa e Domain-Driven Design parecem assuntos de arquiteto sênior, mas as ideias centrais são simples: proteger a regra de negócio e falar a língua do domínio. Veja como organizar uma solução ASP.NET Core em camadas, com entidades ricas, value objects e casos de uso.",
   tags: ["Clean Architecture", "DDD", "ASP.NET Core", "C#", "Arquitetura"],
@@ -195,9 +195,9 @@ tests/
         url: "https://balta.io/articles/data-driven-vs-domain-driven",
       },
       {
-        title: "DDD Fundamentos - Modelando domínios ricos",
+        title: ".NET - Usando a abordagem DDD: Padrões e práticas",
         source: "Macoratti.net",
-        url: "https://macoratti.net/26/03/net_dddmodelingrichdomain1.htm",
+        url: "https://macoratti.net/23/10/net_dddpatternpract1.htm",
       },
       {
         title: "Arquitetura .NET: modelando aplicações com Domain-Driven Design Tático",

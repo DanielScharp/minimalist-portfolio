@@ -264,22 +264,23 @@ export interface BlogPost {
 }
 
 export const blogData: { posts: BlogPost[] } = {
-  posts: [
-    // Posts mais longos ficam em lib/blog-posts/ (um arquivo por post)
-    cleanCodePost,
-    solidPost,
-    monolitoMicrosservicosPost,
-    comunicacaoMicrosservicosPost,
-    iaNoDiaADiaPost,
+  posts: ([
+    // Posts mais longos ficam em lib/blog-posts/ (um arquivo por post).
+    // A lista é ordenada por data no final; temas mais avançados têm datas mais recentes.
+    doCommitAProducaoPost,
     integrandoLlmPost,
-    testesAutomatizadosPost,
+    iaNoDiaADiaPost,
+    comunicacaoMicrosservicosPost,
+    monolitoMicrosservicosPost,
     arquiteturaLimpaDddPost,
     codeReviewPost,
-    doCommitAProducaoPost,
+    testesAutomatizadosPost,
+    solidPost,
+    cleanCodePost,
     {
       title: "var, let e const: escopo, tipagem e por que a palavra certa importa (JavaScript vs C#)",
       category: "Fundamentos",
-      date: "2026-12-15 08:00:00",
+      date: "2022-04-12 09:00:00",
       image: "/blog/var-let-const.svg",
       excerpt: "Entenda de vez a diferença entre var, let e const no JavaScript, o que significa uma linguagem ser fortemente ou fracamente tipada, estática ou dinâmica, e como tudo isso muda quando você vai para o C#.",
       tags: ["JavaScript", "C#", "TypeScript", "Fundamentos", "Boas práticas"],
@@ -637,7 +638,7 @@ export default async function BlogPostPage({ params }: Props) {
         conclusion: "A transição para microsserviços traz flexibilidade e escalabilidade incomparáveis, mas exige maturidade em observabilidade (logs centralizados, métricas e tracing com OpenTelemetry) e automação de CI/CD. Avalie sempre se a complexidade operacional se justifica para a escala do seu produto."
       }
     },
-  ],
+  ] satisfies BlogPost[]).sort((a, b) => b.date.localeCompare(a.date)), // mais recente primeiro
 }
 
 export const contactData = {

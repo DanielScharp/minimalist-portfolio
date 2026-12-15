@@ -4,7 +4,7 @@ import { author } from "./author"
 export const codeReviewPost: BlogPost = {
   title: "Code review: o que eu observo no código dos outros e como receber críticas",
   category: "Carreira",
-  date: "2026-12-15 10:00:00",
+  date: "2024-09-10 09:00:00",
   image: "/blog/code-review.svg",
   excerpt: "Code review é uma das práticas que mais melhoram a qualidade de um time, e também uma das que mais geram atrito. Veja o que vale observar em um pull request, como escrever comentários que ajudam em vez de ferir e como receber críticas sem levar para o lado pessoal.",
   tags: ["Code Review", "Pull Request", "Trabalho em equipe", "Carreira", "Boas práticas"],
