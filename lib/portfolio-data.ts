@@ -250,6 +250,204 @@ export interface BlogPost {
 export const blogData: { posts: BlogPost[] } = {
   posts: [
     {
+      title: "var, let e const: escopo, tipagem e por que a palavra certa importa (JavaScript vs C#)",
+      category: "Fundamentos",
+      date: "2026-12-15 08:00:00",
+      image: "/blog/var-let-const.svg",
+      excerpt: "Entenda de vez a diferença entre var, let e const no JavaScript, o que significa uma linguagem ser fortemente ou fracamente tipada, estática ou dinâmica, e como tudo isso muda quando você vai para o C#.",
+      tags: ["JavaScript", "C#", "TypeScript", "Fundamentos", "Boas práticas"],
+      slug: "var-let-const-tipagem-javascript-csharp",
+      author: {
+        name: "Daniel Scharp",
+        role: "Full-Stack Developer",
+        avatar: "https://www.github.com/Danielscharp.png",
+      },
+      content: {
+        intro: "Declarar uma variável parece a coisa mais simples do mundo, mas a palavra que você escolhe diz muito sobre o seu código. Em JavaScript, `var`, `let` e `const` têm regras diferentes de escopo, hoisting e reatribuição. Em C#, a mesma palavra `var` significa outra coisa, e `const` convive com `readonly`. Para entender essas diferenças de verdade, primeiro precisamos falar sobre tipagem: o que é uma linguagem forte, fraca, estática ou dinâmica.",
+        sections: [
+          {
+            id: "tipagem-forte-fraca-estatica-dinamica",
+            title: "1. Tipagem forte, fraca, estática e dinâmica",
+            content: [
+              "São dois eixos independentes, e muita gente mistura os dois. O primeiro é quando o tipo é verificado. Na tipagem estática, o compilador conhece o tipo de cada variável antes do programa rodar e recusa código inconsistente (C#, Java, TypeScript). Na tipagem dinâmica, o tipo pertence ao valor e só é conferido em tempo de execução, então a mesma variável pode guardar um número agora e um texto depois (JavaScript, Python, Ruby).",
+              "O segundo eixo é o quanto a linguagem tolera misturar tipos. Uma linguagem fortemente tipada recusa operações entre tipos incompatíveis ou exige conversão explícita. Uma linguagem fracamente tipada faz conversões implícitas (coerção) para tentar fazer a operação funcionar, mesmo quando o resultado é surpreendente.",
+              "Python, por exemplo, é dinâmico mas forte: `\"5\" + 1` gera um erro. JavaScript é dinâmico e fraco: a mesma expressão vira a string `\"51\"`. C# é estático e forte: o código nem compila."
+            ],
+            codeBlock: {
+              language: "javascript",
+              filename: "coercao.js",
+              code: `// JavaScript: dinâmico e fracamente tipado
+let valor = 10        // number
+valor = "dez"         // agora é string, sem reclamação
+
+console.log("5" + 1)  // "51"  (number vira string)
+console.log("5" - 1)  // 4     (string vira number)
+console.log([] + {})  // "[object Object]"
+console.log(0 == "")  // true  (coerção no ==)
+console.log(0 === "") // false (=== compara tipo e valor)`
+            },
+            callout: {
+              type: "info",
+              title: "Resumo rápido",
+              text: "JavaScript: tipagem dinâmica e fraca. C#: tipagem estática e forte. TypeScript adiciona checagem estática ao JavaScript em tempo de desenvolvimento, mas depois de compilado o código continua sendo JavaScript dinâmico."
+            }
+          },
+          {
+            id: "var-javascript",
+            title: "2. var no JavaScript: escopo de função e hoisting",
+            content: [
+              "`var` foi a única forma de declarar variáveis até o ES2015. Ela tem escopo de função, e não de bloco: uma `var` declarada dentro de um `if` ou de um `for` continua visível no resto da função.",
+              "Além disso, declarações com `var` sofrem hoisting: o motor do JavaScript \"eleva\" a declaração para o topo da função e inicializa a variável com `undefined`. Por isso é possível usá-la antes da linha em que foi declarada, sem erro, só com um valor inesperado.",
+              "Também é permitido redeclarar a mesma `var` várias vezes no mesmo escopo, o que facilita sobrescrever um valor por acidente. E uma `var` declarada no topo de um script vira propriedade do objeto global (`window` no navegador)."
+            ],
+            codeBlock: {
+              language: "javascript",
+              filename: "var-armadilhas.js",
+              code: `console.log(total) // undefined (hoisting), e não um erro
+var total = 100
+
+if (true) {
+  var mensagem = "vazou do bloco"
+}
+console.log(mensagem) // "vazou do bloco"
+
+var total = 0 // redeclaração permitida, sem aviso
+
+// O clássico bug do loop
+for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 0)
+}
+// imprime 3, 3, 3: todas as funções compartilham o mesmo i`
+            },
+            callout: {
+              type: "warning",
+              title: "Código legado",
+              text: "Você ainda vai encontrar `var` em projetos antigos e em respostas antigas do Stack Overflow. Entender como ela funciona é essencial para dar manutenção, mas evite usá-la em código novo."
+            }
+          },
+          {
+            id: "let-const-javascript",
+            title: "3. let e const: escopo de bloco e a Temporal Dead Zone",
+            content: [
+              "`let` e `const` chegaram no ES2015 para corrigir esses problemas. As duas têm escopo de bloco: só existem dentro das chaves onde foram declaradas. No loop acima, trocar `var` por `let` cria um `i` novo a cada iteração, e o código passa a imprimir 0, 1, 2.",
+              "Elas também sofrem hoisting, mas não são inicializadas. Entre o início do bloco e a linha da declaração existe a Temporal Dead Zone (TDZ): acessar a variável nesse intervalo lança um `ReferenceError`. Isso é bom, porque o erro aparece na hora, em vez de um `undefined` silencioso.",
+              "A diferença entre as duas é a reatribuição. `let` pode receber um novo valor; `const` não. Mas atenção: `const` impede reatribuir a variável, não alterar o objeto que ela aponta. Um array ou objeto declarado com `const` continua mutável."
+            ],
+            codeBlock: {
+              language: "javascript",
+              filename: "let-const.js",
+              code: `console.log(nome) // ReferenceError (Temporal Dead Zone)
+let nome = "Daniel"
+
+let contador = 0
+contador++            // ok, let permite reatribuir
+
+const taxa = 0.1
+// taxa = 0.2         // TypeError: Assignment to constant variable
+
+const usuario = { nome: "Ana" }
+usuario.nome = "Bia"  // ok! o objeto é mutável
+// usuario = {}       // TypeError: a referência é que é constante
+
+const config = Object.freeze({ api: "/v1" })
+config.api = "/v2"    // ignorado (ou erro em strict mode)`
+            }
+          },
+          {
+            id: "quando-usar-javascript",
+            title: "4. Quando usar cada um no JavaScript",
+            content: [
+              "A regra que a maioria dos times adota é simples: use `const` por padrão, use `let` quando você realmente precisa reatribuir (contadores, acumuladores, valores que mudam em um loop) e não use `var` em código novo.",
+              "Começar com `const` não é só estilo. Quem lê o código sabe, sem procurar, que aquele nome vai apontar para o mesmo valor do início ao fim. Quando aparece um `let`, é um sinal claro de que ali existe estado mudando, e é exatamente onde vale prestar mais atenção."
+            ],
+            callout: {
+              type: "tip",
+              title: "Deixe a ferramenta trabalhar por você",
+              text: "Ative as regras `prefer-const` e `no-var` do ESLint. Elas apontam automaticamente onde um `let` nunca é reatribuído e onde ainda sobrou um `var`."
+            }
+          },
+          {
+            id: "var-csharp",
+            title: "5. var no C#: inferência de tipo, não tipagem dinâmica",
+            content: [
+              "Aqui mora a confusão mais comum para quem vem do JavaScript. Em C#, `var` não cria uma variável \"sem tipo\". Ela pede ao compilador para inferir o tipo a partir do valor à direita, e esse tipo fica fixo para sempre. A variável continua sendo estaticamente e fortemente tipada.",
+              "Por isso `var` exige inicialização na mesma linha e só pode ser usada em variáveis locais, não em campos de classe ou parâmetros. Se você realmente quer tipagem dinâmica em C#, a palavra é `dynamic`, que desliga a checagem do compilador e deve ser usada com muito cuidado (interop com COM, JSON sem schema, etc.).",
+              "Quanto ao estilo, a convenção mais comum é usar `var` quando o tipo é óbvio pela própria linha, como em `new`, e escrever o tipo explícito quando ele não é evidente, por exemplo no retorno de um método com nome genérico."
+            ],
+            codeBlock: {
+              language: "csharp",
+              filename: "Inferencia.cs",
+              code: `var idade = 30;                  // int, decidido em tempo de compilação
+// idade = "trinta";             // erro CS0029: não converte string em int
+
+var clientes = new List<Cliente>(); // tipo óbvio: bom uso de var
+decimal total = CalcularTotal();    // tipo explícito ajuda quem lê
+
+// var x;                        // erro: var precisa ser inicializada
+
+dynamic qualquer = 10;
+qualquer = "agora é texto";      // compila, checagem só em runtime
+qualquer.MetodoQueNaoExiste();   // RuntimeBinderException ao executar`
+            },
+            callout: {
+              type: "info",
+              title: "Mesma palavra, significados diferentes",
+              text: "`var` no JavaScript define escopo e regras de reatribuição de uma variável dinâmica. `var` no C# é só um atalho de escrita: o tipo é tão fixo quanto se você tivesse escrito `int` ou `string`."
+            }
+          },
+          {
+            id: "const-readonly-csharp",
+            title: "6. const e readonly no C#",
+            content: [
+              "Em C#, `const` é uma constante de compilação. O valor precisa ser conhecido na hora de compilar e só pode ser de tipos primitivos, `string`, enum ou `null`. É implicitamente `static`, e o compilador copia o valor literal em todo lugar que o usa.",
+              "`readonly` é para campos que recebem valor uma única vez, na declaração ou no construtor, e depois não mudam. O valor pode ser calculado em tempo de execução e pode ser de qualquer tipo. Assim como o `const` do JavaScript, `readonly` protege a referência, não o conteúdo: uma `readonly List<T>` ainda aceita `Add`.",
+              "Para imutabilidade de verdade, o C# moderno oferece `record`, propriedades `init` e coleções imutáveis como `ImmutableList<T>` e `IReadOnlyList<T>`."
+            ],
+            codeBlock: {
+              language: "csharp",
+              filename: "Pedido.cs",
+              code: `public class Pedido
+{
+    public const int MaxItens = 50;            // valor fixo em compilação
+    public static readonly TimeSpan Prazo = TimeSpan.FromDays(7); // calculado em runtime
+
+    private readonly Guid _id;                 // definido uma vez
+    private readonly List<Item> _itens = new();
+
+    public Pedido()
+    {
+        _id = Guid.NewGuid();                  // ok: dentro do construtor
+    }
+
+    public void Adicionar(Item item)
+    {
+        // _id = Guid.NewGuid();               // erro: campo readonly
+        _itens.Add(item);                      // ok: a lista em si é mutável
+    }
+}
+
+public record Endereco(string Rua, string Cidade); // imutável por padrão`
+            },
+            callout: {
+              type: "warning",
+              title: "Cuidado com public const em bibliotecas",
+              text: "Como o valor de um `const` é copiado para os assemblies que o usam, mudar uma `public const` em uma biblioteca exige recompilar todos os projetos dependentes. Para valores que podem mudar entre versões, prefira `static readonly`."
+            }
+          },
+          {
+            id: "por-que-importa",
+            title: "7. Por que escolher a palavra certa importa",
+            content: [
+              "Escolher entre `const`, `let`, `readonly` ou um tipo explícito é uma forma de documentar a intenção dentro do próprio código. Quem lê sabe o que pode e o que não pode mudar, sem precisar seguir cada linha da função.",
+              "Também é uma forma de transformar bugs em erros cedo. Um `const` reatribuído quebra na hora; um `var` com escopo vazado pode passar meses em produção. Em C#, cada informação que você dá ao compilador é uma verificação a mais antes do deploy.",
+              "Por fim, em linguagens fracamente tipadas como JavaScript, boa parte da segurança depende de disciplina: `===` em vez de `==`, `const` por padrão e, em projetos maiores, TypeScript para trazer a checagem estática que a linguagem não tem."
+            ]
+          }
+        ],
+        conclusion: "Resumindo: no JavaScript, prefira `const`, use `let` quando precisar reatribuir e deixe `var` para o código legado. No C#, `var` é inferência e não dinamismo, `const` é para valores fixos em compilação e `readonly` para valores definidos uma vez em runtime. Entender tipagem forte, fraca, estática e dinâmica é o que faz essas regras deixarem de ser decoreba e virarem decisões conscientes, e é exatamente o tipo de detalhe que aparece em code reviews e entrevistas técnicas."
+      }
+    },
+    {
       title: "Building Modern Web Applications with Next.js 15",
       category: "Development",
       date: "2026-08-05 14:30:00",
