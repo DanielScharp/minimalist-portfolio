@@ -1,7 +1,7 @@
 import { PenTool, Code, Smartphone, Zap } from "lucide-react"
 import { aboutData } from "@/lib/portfolio-data"
-import { DraggableMarquee } from "./draggable-marquee"
 import { HardSkillsSection } from "./hard-skills-section"
+import { LatestPostsSection } from "./latest-posts-section"
 
 const iconMap = {
   Code,
@@ -55,27 +55,8 @@ export function AboutSection({ data = aboutData }: AboutSectionProps) {
       {/* Hard Skills Section */}
       <HardSkillsSection skills={data.hardSkills} />
 
-      <div>
-        <h3 className="text-xl md:text-2xl font-bold text-foreground mb-6">Depoimentos</h3>
-        <DraggableMarquee speed={50} gap="gap-3 md:gap-4">
-          {data.testimonials.map((testimonial, index) => (
-            <div
-              key={index}
-              className="flex-shrink-0 w-72 md:w-80 p-4 md:p-6 bg-secondary rounded-xl md:rounded-2xl border border-border"
-            >
-              <div className="flex items-center gap-3 md:gap-4 mb-3 md:mb-4">
-                <img
-                  src={testimonial.avatar || "/placeholder.svg"}
-                  alt={testimonial.name}
-                  className="w-12 h-12 md:w-14 md:h-14 rounded-xl md:rounded-2xl object-cover"
-                />
-                <h4 className="text-base md:text-lg font-semibold text-foreground">{testimonial.name}</h4>
-              </div>
-              <p className="text-xs md:text-sm text-muted-foreground leading-relaxed">{testimonial.text}</p>
-            </div>
-          ))}
-        </DraggableMarquee>
-      </div>
+      {/* Últimos posts do blog */}
+      <LatestPostsSection />
 
       {/* <div>
         <h3 className="text-xl md:text-2xl font-bold text-foreground mb-6">Clientes</h3>

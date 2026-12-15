@@ -9,13 +9,18 @@ interface DraggableMarqueeProps {
   speed?: number // pixels per second
   className?: string
   gap?: string
+  pauseOnHover?: boolean
 }
+
+// Distância mínima (px) para considerar o gesto um arraste e não um clique.
+const DRAG_THRESHOLD = 5
 
 export function DraggableMarquee({
   children,
   speed = 50,
   className = "",
   gap = "gap-3 md:gap-4",
+  pauseOnHover = false,
 }: DraggableMarqueeProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -26,6 +31,8 @@ export function DraggableMarquee({
   const animationRef = useRef<number | null>(null)
   const lastTimeRef = useRef<number>(0)
   const contentWidthRef = useRef<number>(0)
+  const isHoveredRef = useRef(false)
+  const hasDraggedRef = useRef(false)
 
   // Calculate content width
   useEffect(() => {
@@ -37,7 +44,10 @@ export function DraggableMarquee({
   // Animation loop
   const animate = useCallback(
     (currentTime: number) => {
-      if (!isDragging && contentWidthRef.current > 0) {
+      const isPaused = pauseOnHover && isHoveredRef.current
+      if (isPaused) {
+        lastTimeRef.current = 0
+      } else if (!isDragging && contentWidthRef.current > 0) {
         if (lastTimeRef.current === 0) {
           lastTimeRef.current = currentTime
         }
@@ -57,7 +67,7 @@ export function DraggableMarquee({
 
       animationRef.current = requestAnimationFrame(animate)
     },
-    [isDragging, speed],
+    [isDragging, speed, pauseOnHover],
   )
 
   useEffect(() => {
@@ -75,6 +85,7 @@ export function DraggableMarquee({
     setIsDragging(true)
     setStartX(e.pageX)
     setScrollLeft(translateX)
+    hasDraggedRef.current = false
     lastTimeRef.current = 0
   }
 
@@ -83,6 +94,7 @@ export function DraggableMarquee({
     e.preventDefault()
     const x = e.pageX
     const walk = x - startX
+    if (Math.abs(walk) > DRAG_THRESHOLD) hasDraggedRef.current = true
     let newX = scrollLeft + walk
 
     // Wrap around
@@ -103,7 +115,12 @@ export function DraggableMarquee({
     lastTimeRef.current = 0
   }
 
+  const handleMouseEnter = () => {
+    isHoveredRef.current = true
+  }
+
   const handleMouseLeave = () => {
+    isHoveredRef.current = false
     if (isDragging) {
       setIsDragging(false)
       lastTimeRef.current = 0
@@ -115,6 +132,7 @@ export function DraggableMarquee({
     setIsDragging(true)
     setStartX(e.touches[0].pageX)
     setScrollLeft(translateX)
+    hasDraggedRef.current = false
     lastTimeRef.current = 0
   }
 
@@ -122,6 +140,7 @@ export function DraggableMarquee({
     if (!isDragging) return
     const x = e.touches[0].pageX
     const walk = x - startX
+    if (Math.abs(walk) > DRAG_THRESHOLD) hasDraggedRef.current = true
     let newX = scrollLeft + walk
 
     // Wrap around
@@ -146,6 +165,15 @@ export function DraggableMarquee({
     e.preventDefault()
   }
 
+  // Evita que soltar o mouse depois de arrastar dispare o clique em um link do carrossel.
+  const handleClickCapture = (e: React.MouseEvent) => {
+    if (hasDraggedRef.current) {
+      e.preventDefault()
+      e.stopPropagation()
+      hasDraggedRef.current = false
+    }
+  }
+
   return (
     <div
       ref={containerRef}
@@ -153,11 +181,13 @@ export function DraggableMarquee({
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
+      onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       onDragStart={handleDragStart}
+      onClickCapture={handleClickCapture}
       style={{ cursor: isDragging ? "grabbing" : "grab" }}
     >
       <div
@@ -171,7 +201,8 @@ export function DraggableMarquee({
         <div className="flex [&_img]:pointer-events-none [&_img]:select-none" style={{ gap: "inherit" }}>
           {children}
         </div>
-        <div className="flex [&_img]:pointer-events-none [&_img]:select-none" style={{ gap: "inherit" }}>
+        {/* Cópia usada só para o loop visual: fica fora da leitura de tela e da navegação por teclado. */}
+        <div className="flex [&_img]:pointer-events-none [&_img]:select-none" style={{ gap: "inherit" }} aria-hidden inert>
           {children}
         </div>
       </div>
