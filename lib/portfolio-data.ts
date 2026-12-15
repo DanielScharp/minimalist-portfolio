@@ -190,6 +190,14 @@ export const portfolioData = {
       description: "Landing page de hamburgueria artesanal com cardápio interativo, carrinho e reservas via WhatsApp",
       tech: ["React", "Vite", "CSS"],
       liveUrl: "https://bocado.danielscharp.com.br/",
+    },
+    {
+      title: "Dom Navalha Barbearia",
+      category: "SinglePage",
+      image: "/barbearia.danielscharp.com.br.png",
+      description: "Landing page de barbearia com catálogo de estilos interativo, tabela de preços e agendamento via WhatsApp",
+      tech: ["React", "Vite", "SSG"],
+      liveUrl: "https://barbearia.danielscharp.com.br/",
     }
   ] as {
     title: string
