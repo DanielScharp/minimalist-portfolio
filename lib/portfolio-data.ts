@@ -193,8 +193,24 @@ export const portfolioData = {
       tech: ["React", "Firebase", "TypeScript"],
       liveUrl: "https://lightslategrey-spider-448221.hostingersite.com/",
       githubUrl: "https://github.com/Daniel Scharp/taskmanager",
+    },
+    {
+      title: "Bocado Burger",
+      category: "SinglePage",
+      image: "/bocado.danielscharp.com.br.png",
+      description: "Landing page de hamburgueria artesanal com cardápio interativo, carrinho e reservas via WhatsApp",
+      tech: ["React", "Vite", "CSS"],
+      liveUrl: "https://bocado.danielscharp.com.br/",
     }
-  ],
+  ] as {
+    title: string
+    category: string
+    image: string
+    description: string
+    tech: string[]
+    liveUrl: string
+    githubUrl?: string
+  }[],
 }
 
 export interface BlogPost {
