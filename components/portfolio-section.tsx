@@ -68,6 +68,7 @@ export function PortfolioSection({ data = portfolioData }: PortfolioSectionProps
                   <Eye className="w-3.5 h-3.5 md:w-4 md:h-4" />
                   Visitar
                 </a>
+                {project.githubUrl && (
                 <a
                   href={project.githubUrl}
                   target="_blank"
@@ -77,6 +78,7 @@ export function PortfolioSection({ data = portfolioData }: PortfolioSectionProps
                   <ExternalLink className="w-3.5 h-3.5 md:w-4 md:h-4" />
                   Git
                 </a>
+                )}
               </div>
             </div>
 
