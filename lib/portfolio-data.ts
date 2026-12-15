@@ -79,28 +79,6 @@ export const aboutData = {
       { name: "Linux" },
     ],
   },
-  testimonials: [
-    {
-      avatar: "/professional-man.jpg",
-      name: "Daniel Lewis",
-      text: "Daniel demonstra uma disciplina impressionante no desenvolvimento. Sempre entrega código limpo, organizado e bem estruturado. Sua capacidade de aprender rápido e aplicar boas práticas em projetos reais faz dele um profissional em constante evolução.",
-    },
-    {
-      avatar: "/professional-woman-diverse.png",
-      name: "Jessica Miller",
-      text: "Trabalhar com Daniel é garantia de foco e responsabilidade. Ele entende o problema, propõe soluções eficientes e mantém uma postura extremamente profissional. Sua dedicação ao aprimoramento contínuo é inspiradora.",
-    },
-    {
-      avatar: "/professional-man.jpg",
-      name: "Michael Chen",
-      text: "Trabalho excepcional! Daniel entregou um produto de alta qualidade que superou nossas expectativas. Sua atenção aos detalhes é incrível.",
-    },
-    {
-      avatar: "/professional-woman-diverse.png",
-      name: "Sarah Johnson",
-      text: "Profissional, criativo e altamente capacitado. Daniel é o desenvolvedor que você quer na sua equipe para qualquer projeto complexo.",
-    },
-  ],
   clients: [
     // { name: "TechCorp", logo: "/tech-company-logo.jpg" },
     // { name: "StartupHub", logo: "/startup-logo.png" },
