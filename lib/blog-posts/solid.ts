@@ -7,7 +7,7 @@ export const solidPost: BlogPost = {
   date: "2023-05-09 09:00:00",
   image: "/blog/solid.svg",
   excerpt: "Todo mundo sabe recitar o que significa cada letra do SOLID. Poucos conseguem explicar qual dor cada princípio resolve. Aqui vai um exemplo concreto em C# para cada um, com o sintoma, a correção e quando não vale a pena aplicar.",
-  tags: ["SOLID", "C#", "Orientação a Objetos", "Arquitetura", "Boas práticas"],
+  tags: ["SOLID", "C#", ".NET", "Orientação a Objetos", "Arquitetura", "Boas práticas"],
   slug: "solid-sem-decoreba-csharp",
   author,
   content: {

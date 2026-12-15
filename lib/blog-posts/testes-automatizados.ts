@@ -7,7 +7,7 @@ export const testesAutomatizadosPost: BlogPost = {
   date: "2024-02-20 09:00:00",
   image: "/blog/testes-automatizados.svg",
   excerpt: "Cobertura de 100% não é sinônimo de qualidade. Entenda a pirâmide de testes, veja um ciclo de TDD completo com xUnit, um teste de integração real de API ASP.NET Core e um teste em JavaScript com Vitest, além do que você pode deixar de testar sem culpa.",
-  tags: ["Testes", "TDD", "xUnit", "Vitest", "C#", "JavaScript"],
+  tags: ["Testes", "TDD", "xUnit", "Vitest", "C#", ".NET", "JavaScript"],
   slug: "testes-automatizados-que-valem-a-pena",
   author,
   content: {

@@ -7,7 +7,7 @@ export const arquiteturaLimpaDddPost: BlogPost = {
   date: "2025-03-18 09:00:00",
   image: "/blog/arquitetura-limpa-ddd.svg",
   excerpt: "Arquitetura Limpa e Domain-Driven Design parecem assuntos de arquiteto sênior, mas as ideias centrais são simples: proteger a regra de negócio e falar a língua do domínio. Veja como organizar uma solução ASP.NET Core em camadas, com entidades ricas, value objects e casos de uso.",
-  tags: ["Clean Architecture", "DDD", "ASP.NET Core", "C#", "Arquitetura"],
+  tags: ["Clean Architecture", "DDD", ".NET", "ASP.NET Core", "C#", "Arquitetura"],
   slug: "arquitetura-limpa-e-ddd-para-iniciantes",
   author,
   content: {

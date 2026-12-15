@@ -481,7 +481,7 @@ public record Endereco(string Rua, string Cidade); // imutável por padrão`
       date: "2026-08-05 14:30:00",
       image: "/web-development-coding.png",
       excerpt: "Um mergulho nos recursos do Next.js 15: integração com React 19, otimizações de renderização dinâmica e melhorias no App Router.",
-      tags: ["Next.js", "React", "TypeScript", "Desenvolvimento Web"],
+      tags: ["Next.js", "React", "TypeScript", "JavaScript", "Desenvolvimento Web"],
       slug: "building-modern-web-apps-nextjs-15",
       author: {
         name: "Daniel Scharp",
@@ -565,7 +565,7 @@ export default async function BlogPostPage({ params }: Props) {
       date: "2024-03-08 09:15:00",
       image: "/software-architecture.jpg",
       excerpt: "Como projetar microsserviços escaláveis com exemplos reais, API Gateway, service discovery e padrões de comunicação resilientes.",
-      tags: ["Arquitetura", "Back-end", ".NET Core", "DevOps"],
+      tags: ["Arquitetura", "Back-end", ".NET", "DevOps"],
       slug: "microservices-architecture-guide",
       author: {
         name: "Daniel Scharp",
