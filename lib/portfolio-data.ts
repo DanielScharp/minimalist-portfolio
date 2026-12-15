@@ -476,12 +476,12 @@ public record Endereco(string Rua, string Cidade); // imutável por padrão`
       }
     },
     {
-      title: "Building Modern Web Applications with Next.js 15",
-      category: "Development",
+      title: "Construindo aplicações web modernas com Next.js 15",
+      category: "Desenvolvimento",
       date: "2026-08-05 14:30:00",
       image: "/web-development-coding.png",
-      excerpt: "Deep dive into Next.js 15 features, React 19 integration, dynamic rendering optimizations, and App Router enhancements.",
-      tags: ["Next.js", "React", "TypeScript", "Web Development"],
+      excerpt: "Um mergulho nos recursos do Next.js 15: integração com React 19, otimizações de renderização dinâmica e melhorias no App Router.",
+      tags: ["Next.js", "React", "TypeScript", "Desenvolvimento Web"],
       slug: "building-modern-web-apps-nextjs-15",
       author: {
         name: "Daniel Scharp",
@@ -560,12 +560,12 @@ export default async function BlogPostPage({ params }: Props) {
       }
     },
     {
-      title: "Microservices Architecture: A Complete Guide",
-      category: "Architecture",
+      title: "Arquitetura de microsserviços: um guia completo",
+      category: "Arquitetura",
       date: "2024-03-08 09:15:00",
       image: "/software-architecture.jpg",
-      excerpt: "Design scalable microservices with real-world examples, API Gateways, service discovery, and resilient communication patterns.",
-      tags: ["Architecture", "Backend", ".NET Core", "DevOps"],
+      excerpt: "Como projetar microsserviços escaláveis com exemplos reais, API Gateway, service discovery e padrões de comunicação resilientes.",
+      tags: ["Arquitetura", "Back-end", ".NET Core", "DevOps"],
       slug: "microservices-architecture-guide",
       author: {
         name: "Daniel Scharp",
