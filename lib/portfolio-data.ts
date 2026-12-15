@@ -1,3 +1,14 @@
+import { cleanCodePost } from "./blog-posts/clean-code"
+import { solidPost } from "./blog-posts/solid"
+import { monolitoMicrosservicosPost } from "./blog-posts/monolito-ou-microsservicos"
+import { comunicacaoMicrosservicosPost } from "./blog-posts/comunicacao-microsservicos"
+import { iaNoDiaADiaPost } from "./blog-posts/ia-no-dia-a-dia"
+import { integrandoLlmPost } from "./blog-posts/integrando-llm"
+import { testesAutomatizadosPost } from "./blog-posts/testes-automatizados"
+import { arquiteturaLimpaDddPost } from "./blog-posts/arquitetura-limpa-ddd"
+import { codeReviewPost } from "./blog-posts/code-review"
+import { doCommitAProducaoPost } from "./blog-posts/do-commit-a-producao"
+
 export const profileData = {
   name: "Daniel Scharp",
   title: "Full-Stack Developer",
@@ -244,11 +255,27 @@ export interface BlogPost {
       }
     }[]
     conclusion: string
+    references?: {
+      title: string
+      source: string
+      url: string
+    }[]
   }
 }
 
 export const blogData: { posts: BlogPost[] } = {
   posts: [
+    // Posts mais longos ficam em lib/blog-posts/ (um arquivo por post)
+    cleanCodePost,
+    solidPost,
+    monolitoMicrosservicosPost,
+    comunicacaoMicrosservicosPost,
+    iaNoDiaADiaPost,
+    integrandoLlmPost,
+    testesAutomatizadosPost,
+    arquiteturaLimpaDddPost,
+    codeReviewPost,
+    doCommitAProducaoPost,
     {
       title: "var, let e const: escopo, tipagem e por que a palavra certa importa (JavaScript vs C#)",
       category: "Fundamentos",

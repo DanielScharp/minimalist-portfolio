@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Calendar, Clock, ArrowLeft, Tag, Info, Lightbulb, AlertTriangle, ChevronRight, User } from 'lucide-react'
+import { Calendar, Clock, ArrowLeft, Tag, Info, Lightbulb, AlertTriangle, ChevronRight, User, BookOpen, ExternalLink } from 'lucide-react'
 import { blogData, profileData } from '@/lib/portfolio-data'
 import { getRelativeTime, formatDate } from '@/lib/utils'
 import { ProfileSidebar } from '@/components/profile-sidebar'
@@ -217,6 +217,34 @@ export default async function BlogPostPage({ params }: Props) {
                   <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
                     {post.content.conclusion}
                   </p>
+                </div>
+              )}
+
+              {/* References */}
+              {post.content.references && post.content.references.length > 0 && (
+                <div className="pt-6 border-t border-border space-y-3">
+                  <h3 className="text-lg md:text-xl font-bold text-foreground flex items-center gap-2">
+                    <BookOpen className="w-5 h-5 text-accent" />
+                    Referências
+                  </h3>
+                  <ul className="space-y-2 text-sm">
+                    {post.content.references.map((ref) => (
+                      <li key={ref.url} className="flex items-start gap-2">
+                        <ExternalLink className="w-3.5 h-3.5 text-accent flex-shrink-0 mt-1" />
+                        <span>
+                          <a
+                            href={ref.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-foreground hover:text-accent underline-offset-4 hover:underline transition-colors"
+                          >
+                            {ref.title}
+                          </a>
+                          <span className="text-muted-foreground"> · {ref.source}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </article>
