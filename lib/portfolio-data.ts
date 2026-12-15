@@ -1,3 +1,14 @@
+import { cleanCodePost } from "./blog-posts/clean-code"
+import { solidPost } from "./blog-posts/solid"
+import { monolitoMicrosservicosPost } from "./blog-posts/monolito-ou-microsservicos"
+import { comunicacaoMicrosservicosPost } from "./blog-posts/comunicacao-microsservicos"
+import { iaNoDiaADiaPost } from "./blog-posts/ia-no-dia-a-dia"
+import { integrandoLlmPost } from "./blog-posts/integrando-llm"
+import { testesAutomatizadosPost } from "./blog-posts/testes-automatizados"
+import { arquiteturaLimpaDddPost } from "./blog-posts/arquitetura-limpa-ddd"
+import { codeReviewPost } from "./blog-posts/code-review"
+import { doCommitAProducaoPost } from "./blog-posts/do-commit-a-producao"
+
 export const profileData = {
   name: "Daniel Scharp",
   title: "Full-Stack Developer",
@@ -244,15 +255,32 @@ export interface BlogPost {
       }
     }[]
     conclusion: string
+    references?: {
+      title: string
+      source: string
+      url: string
+    }[]
   }
 }
 
 export const blogData: { posts: BlogPost[] } = {
-  posts: [
+  posts: ([
+    // Posts mais longos ficam em lib/blog-posts/ (um arquivo por post).
+    // A lista é ordenada por data no final; temas mais avançados têm datas mais recentes.
+    doCommitAProducaoPost,
+    integrandoLlmPost,
+    iaNoDiaADiaPost,
+    comunicacaoMicrosservicosPost,
+    monolitoMicrosservicosPost,
+    arquiteturaLimpaDddPost,
+    codeReviewPost,
+    testesAutomatizadosPost,
+    solidPost,
+    cleanCodePost,
     {
       title: "var, let e const: escopo, tipagem e por que a palavra certa importa (JavaScript vs C#)",
       category: "Fundamentos",
-      date: "2026-12-15 08:00:00",
+      date: "2022-04-12 09:00:00",
       image: "/blog/var-let-const.svg",
       excerpt: "Entenda de vez a diferença entre var, let e const no JavaScript, o que significa uma linguagem ser fortemente ou fracamente tipada, estática ou dinâmica, e como tudo isso muda quando você vai para o C#.",
       tags: ["JavaScript", "C#", "TypeScript", "Fundamentos", "Boas práticas"],
@@ -448,12 +476,12 @@ public record Endereco(string Rua, string Cidade); // imutável por padrão`
       }
     },
     {
-      title: "Building Modern Web Applications with Next.js 15",
-      category: "Development",
+      title: "Construindo aplicações web modernas com Next.js 15",
+      category: "Desenvolvimento",
       date: "2026-08-05 14:30:00",
       image: "/web-development-coding.png",
-      excerpt: "Deep dive into Next.js 15 features, React 19 integration, dynamic rendering optimizations, and App Router enhancements.",
-      tags: ["Next.js", "React", "TypeScript", "Web Development"],
+      excerpt: "Um mergulho nos recursos do Next.js 15: integração com React 19, otimizações de renderização dinâmica e melhorias no App Router.",
+      tags: ["Next.js", "React", "TypeScript", "JavaScript", "Desenvolvimento Web"],
       slug: "building-modern-web-apps-nextjs-15",
       author: {
         name: "Daniel Scharp",
@@ -532,12 +560,12 @@ export default async function BlogPostPage({ params }: Props) {
       }
     },
     {
-      title: "Microservices Architecture: A Complete Guide",
-      category: "Architecture",
+      title: "Arquitetura de microsserviços: um guia completo",
+      category: "Arquitetura",
       date: "2024-03-08 09:15:00",
       image: "/software-architecture.jpg",
-      excerpt: "Design scalable microservices with real-world examples, API Gateways, service discovery, and resilient communication patterns.",
-      tags: ["Architecture", "Backend", ".NET Core", "DevOps"],
+      excerpt: "Como projetar microsserviços escaláveis com exemplos reais, API Gateway, service discovery e padrões de comunicação resilientes.",
+      tags: ["Arquitetura", "Back-end", ".NET", "DevOps"],
       slug: "microservices-architecture-guide",
       author: {
         name: "Daniel Scharp",
@@ -610,7 +638,7 @@ export default async function BlogPostPage({ params }: Props) {
         conclusion: "A transição para microsserviços traz flexibilidade e escalabilidade incomparáveis, mas exige maturidade em observabilidade (logs centralizados, métricas e tracing com OpenTelemetry) e automação de CI/CD. Avalie sempre se a complexidade operacional se justifica para a escala do seu produto."
       }
     },
-  ],
+  ] satisfies BlogPost[]).sort((a, b) => b.date.localeCompare(a.date)), // mais recente primeiro
 }
 
 export const contactData = {
