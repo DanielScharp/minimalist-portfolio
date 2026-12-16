@@ -181,7 +181,6 @@ export const portfolioData = {
       description: "Página simples de apresentação de serviços digitais",
       tech: ["React", "Firebase", "TypeScript"],
       liveUrl: "https://lightslategrey-spider-448221.hostingersite.com/",
-      githubUrl: "https://github.com/Daniel Scharp/taskmanager",
     },
     {
       title: "Bocado Burger",
