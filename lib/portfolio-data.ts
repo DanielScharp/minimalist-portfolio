@@ -215,6 +215,14 @@ export const portfolioData = {
       tech: ["React", "TypeScript", "Vite", "React Router"],
       liveUrl: "https://blokasa.danielscharp.com.br/",
       githubUrl: "https://github.com/DanielScharp/blokasa",
+    },
+    {
+      title: "Velluto Cucina Italiana",
+      category: "SinglePage",
+      image: "/velluto.danielscharp.com.br.png",
+      description: "Landing page de restaurante italiano com pratos assinatura em abas, cardápio interativo, depoimentos e reserva via WhatsApp",
+      tech: ["React", "Vite", "SSG"],
+      liveUrl: "https://velluto.danielscharp.com.br/",
     }
   ] as {
     title: string
