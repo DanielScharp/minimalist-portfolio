@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Poppins } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
+import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/seo'
 import './globals.css'
 
 const poppins = Poppins({ 
@@ -10,9 +11,45 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: 'Daniel Scharp - Full-Stack Developer',
-  description: 'Portfolio of Daniel Scharp, a Full-Stack Developer specializing in modern web technologies',
-  generator: 'danielscharp',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: '%s | Daniel Scharp',
+  },
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  applicationName: 'Daniel Scharp',
+  authors: [{ name: 'Daniel Scharp', url: SITE_URL }],
+  creator: 'Daniel Scharp',
+  publisher: 'Daniel Scharp',
+  category: 'technology',
+  openGraph: {
+    type: 'profile',
+    locale: 'pt_BR',
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    firstName: 'Daniel',
+    lastName: 'Scharp',
+    username: 'danielscharp',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
   icons: {
     icon: [
       {
@@ -38,7 +75,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="pt-BR">
       <body className={`${poppins.className} font-sans antialiased`}>
         {children}
         <Analytics />

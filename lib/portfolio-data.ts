@@ -11,7 +11,7 @@ import { doCommitAProducaoPost } from "./blog-posts/do-commit-a-producao"
 
 export const profileData = {
   name: "Daniel Scharp",
-  title: "Full-Stack Developer",
+  title: "Desenvolvedor Full-Stack",
   avatar: "https://www.github.com/Danielscharp.png",
   email: "contato@danielscharp.com.br",
   phone: "+55 (11) 9 8188-9118",
@@ -26,7 +26,7 @@ export const profileData = {
 
 export const aboutData = {
   description: [
-    "Sou um Desenvolvedor Full-Stack, especializado em desenvolvimento web e criação de soluções digitais inovadoras. Gosto de transformar problemas complexos em aplicações simples, bonitas e intuitivas.",
+    "Sou Daniel Scharp, programador e Desenvolvedor Full-Stack em São Paulo, especializado na criação de sites, sistemas web e APIs. Gosto de transformar problemas complexos em aplicações simples, bonitas e intuitivas.",
     "Meu trabalho é construir seu site ou aplicativo de forma que seja funcional e fácil de usar, mas ao mesmo tempo atraente. Além disso, adiciono um toque pessoal ao seu produto e garanto que ele seja visualmente impactante e fácil de utilizar. Meu objetivo é transmitir sua mensagem e identidade da maneira mais criativa possível. Já trabalhei com várias tecnologias, incluindo React, TypeScript, .NET Core, SQL e plataformas modernas de nuvem.",
   ],
   services: [

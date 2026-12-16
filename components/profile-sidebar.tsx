@@ -16,7 +16,7 @@ export function ProfileSidebar({ data = profileData }: ProfileSidebarProps) {
           <div className="absolute inset-[2px] rounded-3xl bg-secondary overflow-hidden">
             <img
               src={data.avatar || "/placeholder.svg"}
-              alt={data.name}
+              alt={`Foto de ${data.name}, ${data.title.toLowerCase()}`}
               className="w-full h-full object-cover"
             />
           </div>
