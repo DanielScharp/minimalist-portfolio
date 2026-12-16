@@ -204,16 +204,18 @@ export const portfolioData = {
       category: "SinglePage",
       image: "/design.danielscharp.com.br.png",
       description: "Site institucional de desenvolvimento web com tipografia editorial, efeito de lente interativo e navegação por seções",
-      tech: ["React", "Vite", "CSS"],
+      tech: ["HTML", "CSS", "JavaScript"],
       liveUrl: "https://design.danielscharp.com.br/",
+      githubUrl: "https://github.com/DanielScharp/InnovativeDesignWeb",
     },
     {
       title: "Blokasa Pisos Intertravados",
       category: "SinglePage",
       image: "/blokasa.danielscharp.com.br.png",
       description: "Site de fábrica de pisos intertravados com catálogo de produtos, fichas técnicas, portfólio de obras e formulário de orçamento",
-      tech: ["React", "TypeScript", "CSS"],
+      tech: ["React", "TypeScript", "Vite", "React Router"],
       liveUrl: "https://blokasa.danielscharp.com.br/",
+      githubUrl: "https://github.com/DanielScharp/blokasa",
     }
   ] as {
     title: string
