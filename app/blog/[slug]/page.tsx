@@ -8,6 +8,8 @@ import { ProfileSidebar } from '@/components/profile-sidebar'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { BlogCodeBlock } from '@/components/blog-code-block'
 import { BlogShareButton } from '@/components/blog-share-button'
+import { JsonLd } from '@/components/json-ld'
+import { SITE_NAME, SITE_URL, blogPostJsonLd, toIsoDate } from '@/lib/seo'
 
 interface Props {
   params: Promise<{
@@ -31,17 +33,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
   }
 
+  const url = `/blog/${post.slug}`
+
   return {
-    title: `${post.title} | Blog - Daniel Scharp`,
+    title: post.title,
     description: post.excerpt,
+    keywords: post.tags,
+    authors: [{ name: post.author?.name || 'Daniel Scharp', url: SITE_URL }],
+    alternates: { canonical: url },
     openGraph: {
       title: post.title,
       description: post.excerpt,
       type: 'article',
-      publishedTime: post.date,
+      locale: 'pt_BR',
+      url,
+      siteName: SITE_NAME,
+      publishedTime: toIsoDate(post.date),
       authors: [post.author?.name || 'Daniel Scharp'],
+      section: post.category,
       tags: post.tags,
-      images: [post.image],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description: post.excerpt,
     },
   }
 }
@@ -60,6 +75,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-background p-3 sm:p-4 md:p-6 lg:p-12">
+      <JsonLd data={blogPostJsonLd(post)} />
       {/* Theme Toggle Button */}
       <div className="fixed top-4 right-4 md:top-6 md:right-6 z-50">
         <ThemeToggle />
@@ -93,7 +109,7 @@ export default async function BlogPostPage({ params }: Props) {
                 </span>
                 <span className="flex items-center gap-1 text-muted-foreground">
                   <Calendar className="w-3.5 h-3.5" />
-                  {formatDate(post.date)}
+                  <time dateTime={toIsoDate(post.date)}>{formatDate(post.date)}</time>
                 </span>
                 <span className="flex items-center gap-1 text-muted-foreground">
                   <Clock className="w-3.5 h-3.5" />
@@ -129,7 +145,7 @@ export default async function BlogPostPage({ params }: Props) {
             <div className="relative aspect-video w-full rounded-xl md:rounded-2xl overflow-hidden mb-8 border border-border bg-secondary">
               <img
                 src={post.image || '/placeholder.svg'}
-                alt={post.title}
+                alt={`Capa do artigo: ${post.title}`}
                 className="w-full h-full object-cover"
               />
             </div>
