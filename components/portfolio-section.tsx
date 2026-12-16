@@ -45,20 +45,31 @@ export function PortfolioSection({ data = portfolioData }: PortfolioSectionProps
             className="group relative flex flex-col bg-secondary rounded-xl md:rounded-2xl border border-border overflow-hidden transition-all duration-300 hover:border-accent hover:shadow-xl hover:shadow-accent/10 focus-within:border-accent"
           >
             <div className="relative aspect-[4/3] overflow-hidden bg-background">
-              <img
-                src={project.image || "/placeholder.svg"}
-                alt={project.title}
-                loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-              />
+              {/* Clickable image: opens the live site. Sits under the overlay; the overlay
+                  lets clicks through except on its own buttons, so Git never triggers it. */}
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                tabIndex={-1}
+                aria-label={`Abrir o site ${project.title}`}
+                className="block w-full h-full cursor-pointer touch-manipulation"
+              >
+                <img
+                  src={project.image || "/placeholder.svg"}
+                  alt={project.title}
+                  loading="lazy"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                />
+              </a>
 
               {/* Category Badge - Always visible */}
-              <div className="absolute top-3 right-3 md:top-4 md:right-4 px-2.5 md:px-3 py-1 md:py-1.5 bg-background/90 backdrop-blur-sm border border-border rounded-lg text-xs font-medium text-accent capitalize">
+              <div className="pointer-events-none absolute top-3 right-3 md:top-4 md:right-4 px-2.5 md:px-3 py-1 md:py-1.5 bg-background/90 backdrop-blur-sm border border-border rounded-lg text-xs font-medium text-accent capitalize">
                 {project.category}
               </div>
 
               {/* Hover overlay: only on devices with a real pointer (mouse/trackpad) */}
-              <div className="pointer-events-none absolute inset-0 hidden flex-col justify-end p-4 md:p-6 bg-gradient-to-t from-background via-background/90 to-background/20 opacity-0 transition-opacity duration-300 [@media(hover:hover)]:flex group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
+              <div className="pointer-events-none absolute inset-0 hidden flex-col justify-end p-4 md:p-6 bg-gradient-to-t from-background via-background/90 to-background/20 opacity-0 transition-opacity duration-300 [@media(hover:hover)]:flex group-hover:opacity-100 group-focus-within:opacity-100">
                 <h3 className="text-lg md:text-xl font-bold text-foreground mb-4 translate-y-4 transition-transform duration-300 group-hover:translate-y-0 group-focus-within:translate-y-0">
                   {project.title}
                 </h3>
@@ -93,7 +104,7 @@ function ProjectActions({ project }: { project: Project }) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Visitar ${project.title}`}
-        className="inline-flex min-h-10 flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 bg-accent text-accent-foreground rounded-lg text-sm font-medium touch-manipulation transition-opacity hover:opacity-90 active:opacity-80"
+        className="pointer-events-auto inline-flex min-h-10 flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 bg-accent text-accent-foreground rounded-lg text-sm font-medium touch-manipulation transition-opacity hover:opacity-90 active:opacity-80"
       >
         <Eye className="w-4 h-4" />
         Visitar
@@ -104,7 +115,7 @@ function ProjectActions({ project }: { project: Project }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Código de ${project.title} no GitHub`}
-          className="inline-flex min-h-10 flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 bg-background border border-border text-foreground rounded-lg text-sm font-medium touch-manipulation transition-colors hover:bg-accent hover:text-accent-foreground hover:border-accent active:bg-accent active:text-accent-foreground"
+          className="pointer-events-auto inline-flex min-h-10 flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 bg-background border border-border text-foreground rounded-lg text-sm font-medium touch-manipulation transition-colors hover:bg-accent hover:text-accent-foreground hover:border-accent active:bg-accent active:text-accent-foreground"
         >
           <ExternalLink className="w-4 h-4" />
           Git
