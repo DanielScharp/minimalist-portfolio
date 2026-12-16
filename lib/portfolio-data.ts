@@ -198,6 +198,22 @@ export const portfolioData = {
       description: "Landing page de barbearia com catálogo de estilos interativo, tabela de preços e agendamento via WhatsApp",
       tech: ["React", "Vite", "SSG"],
       liveUrl: "https://barbearia.danielscharp.com.br/",
+    },
+    {
+      title: "Sites & Sistemas Web",
+      category: "SinglePage",
+      image: "/design.danielscharp.com.br.png",
+      description: "Site institucional de desenvolvimento web com tipografia editorial, efeito de lente interativo e navegação por seções",
+      tech: ["React", "Vite", "CSS"],
+      liveUrl: "https://design.danielscharp.com.br/",
+    },
+    {
+      title: "Blokasa Pisos Intertravados",
+      category: "SinglePage",
+      image: "/blokasa.danielscharp.com.br.png",
+      description: "Site de fábrica de pisos intertravados com catálogo de produtos, fichas técnicas, portfólio de obras e formulário de orçamento",
+      tech: ["React", "TypeScript", "CSS"],
+      liveUrl: "https://blokasa.danielscharp.com.br/",
     }
   ] as {
     title: string
