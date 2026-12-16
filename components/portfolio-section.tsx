@@ -39,56 +39,77 @@ export function PortfolioSection({ data = portfolioData }: PortfolioSectionProps
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-        {filteredProjects.map((project, index) => (
-          <div
-            key={index}
-            className="group relative bg-secondary rounded-xl md:rounded-2xl border border-border overflow-hidden hover:border-accent transition-all duration-300 hover:shadow-xl hover:shadow-accent/10"
+        {filteredProjects.map((project) => (
+          <article
+            key={project.liveUrl}
+            className="group relative flex flex-col bg-secondary rounded-xl md:rounded-2xl border border-border overflow-hidden transition-all duration-300 hover:border-accent hover:shadow-xl hover:shadow-accent/10 focus-within:border-accent"
           >
-            <div className="aspect-[4/3] overflow-hidden bg-background">
+            <div className="relative aspect-[4/3] overflow-hidden bg-background">
               <img
                 src={project.image || "/placeholder.svg"}
                 alt={project.title}
-                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                loading="lazy"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
               />
-            </div>
-            
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/90 to-background/20 opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col justify-end p-4 md:p-6">
-              <h3 className="text-lg md:text-xl font-bold text-foreground mb-4 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-                {project.title}
-              </h3>
 
-              {/* Action Buttons */}
-              <div className="flex gap-2 md:gap-3 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 delay-75">
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 md:gap-2 px-3 md:px-4 py-1.5 md:py-2 bg-accent text-accent-foreground rounded-lg text-xs md:text-sm font-medium hover:opacity-90 transition-opacity"
-                >
-                  <Eye className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                  Visitar
-                </a>
-                {project.githubUrl && (
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 md:gap-2 px-3 md:px-4 py-1.5 md:py-2 bg-secondary border border-border text-foreground rounded-lg text-xs md:text-sm font-medium hover:bg-accent hover:text-accent-foreground hover:border-accent transition-colors"
-                >
-                  <ExternalLink className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                  Git
-                </a>
-                )}
+              {/* Category Badge - Always visible */}
+              <div className="absolute top-3 right-3 md:top-4 md:right-4 px-2.5 md:px-3 py-1 md:py-1.5 bg-background/90 backdrop-blur-sm border border-border rounded-lg text-xs font-medium text-accent capitalize">
+                {project.category}
+              </div>
+
+              {/* Hover overlay: only on devices with a real pointer (mouse/trackpad) */}
+              <div className="pointer-events-none absolute inset-0 hidden flex-col justify-end p-4 md:p-6 bg-gradient-to-t from-background via-background/90 to-background/20 opacity-0 transition-opacity duration-300 [@media(hover:hover)]:flex group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
+                <h3 className="text-lg md:text-xl font-bold text-foreground mb-4 translate-y-4 transition-transform duration-300 group-hover:translate-y-0 group-focus-within:translate-y-0">
+                  {project.title}
+                </h3>
+                <div className="translate-y-4 transition-transform duration-300 delay-75 group-hover:translate-y-0 group-focus-within:translate-y-0">
+                  <ProjectActions project={project} />
+                </div>
               </div>
             </div>
 
-            {/* Category Badge - Always visible */}
-            <div className="absolute top-3 right-3 md:top-4 md:right-4 px-2.5 md:px-3 py-1 md:py-1.5 bg-background/90 backdrop-blur-sm border border-border rounded-lg text-xs font-medium text-accent capitalize">
-              {project.category}
+            {/* Always-visible info: touch devices (no hover) */}
+            <div className="flex flex-1 flex-col gap-3 p-4 [@media(hover:hover)]:hidden">
+              <div>
+                <h3 className="text-base font-bold text-foreground">{project.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{project.description}</p>
+              </div>
+              <ProjectActions project={project} />
             </div>
-          </div>
+          </article>
         ))}
       </div>
+    </div>
+  )
+}
+
+type Project = (typeof portfolioData.projects)[number]
+
+function ProjectActions({ project }: { project: Project }) {
+  return (
+    <div className="flex gap-2 md:gap-3">
+      <a
+        href={project.liveUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Visitar ${project.title}`}
+        className="inline-flex min-h-10 flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 bg-accent text-accent-foreground rounded-lg text-sm font-medium touch-manipulation transition-opacity hover:opacity-90 active:opacity-80"
+      >
+        <Eye className="w-4 h-4" />
+        Visitar
+      </a>
+      {project.githubUrl && (
+        <a
+          href={project.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Código de ${project.title} no GitHub`}
+          className="inline-flex min-h-10 flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 bg-background border border-border text-foreground rounded-lg text-sm font-medium touch-manipulation transition-colors hover:bg-accent hover:text-accent-foreground hover:border-accent active:bg-accent active:text-accent-foreground"
+        >
+          <ExternalLink className="w-4 h-4" />
+          Git
+        </a>
+      )}
     </div>
   )
 }

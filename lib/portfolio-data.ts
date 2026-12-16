@@ -181,7 +181,6 @@ export const portfolioData = {
       description: "Página simples de apresentação de serviços digitais",
       tech: ["React", "Firebase", "TypeScript"],
       liveUrl: "https://lightslategrey-spider-448221.hostingersite.com/",
-      githubUrl: "https://github.com/Daniel Scharp/taskmanager",
     },
     {
       title: "Bocado Burger",
@@ -198,6 +197,24 @@ export const portfolioData = {
       description: "Landing page de barbearia com catálogo de estilos interativo, tabela de preços e agendamento via WhatsApp",
       tech: ["React", "Vite", "SSG"],
       liveUrl: "https://barbearia.danielscharp.com.br/",
+    },
+    {
+      title: "Sites & Sistemas Web",
+      category: "SinglePage",
+      image: "/design.danielscharp.com.br.png",
+      description: "Site institucional de desenvolvimento web com tipografia editorial, efeito de lente interativo e navegação por seções",
+      tech: ["HTML", "CSS", "JavaScript"],
+      liveUrl: "https://design.danielscharp.com.br/",
+      githubUrl: "https://github.com/DanielScharp/InnovativeDesignWeb",
+    },
+    {
+      title: "Blokasa Pisos Intertravados",
+      category: "SinglePage",
+      image: "/blokasa.danielscharp.com.br.png",
+      description: "Site de fábrica de pisos intertravados com catálogo de produtos, fichas técnicas, portfólio de obras e formulário de orçamento",
+      tech: ["React", "TypeScript", "Vite", "React Router"],
+      liveUrl: "https://blokasa.danielscharp.com.br/",
+      githubUrl: "https://github.com/DanielScharp/blokasa",
     }
   ] as {
     title: string
