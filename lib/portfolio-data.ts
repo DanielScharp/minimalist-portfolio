@@ -171,7 +171,7 @@ export const portfolioData = {
       image: "/ajoveste.danielscharp.com.br.png",
       description: "E-commerce solução com integração de pagamento",
       tech: ["Next.js", "Typescript", "Tailwindcss", "Stripe"],
-      liveUrl: "https://ajoveste.danielscharp.com.br/",
+      liveUrl: "https://ajo-veste.danielscharp.com.br/",
       githubUrl: "https://github.com/DanielScharp/AjoVeste",
     },
     {
