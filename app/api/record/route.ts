@@ -5,6 +5,7 @@ import { isBot } from '@/lib/analytics/bot'
 import { isDatabaseConfigured } from '@/lib/analytics/db'
 import { clientKey, rateLimit } from '@/lib/analytics/rate-limit'
 import { MAX_CHUNK_BYTES, purgeOldRecordings, saveChunk } from '@/lib/analytics/recordings'
+import { corsHeaders, resolveSite } from '@/lib/analytics/sites'
 
 export const runtime = 'nodejs'
 
@@ -18,15 +19,23 @@ const metaSchema = z.object({
   dur: z.coerce.number().int().min(0).max(4 * 60 * 60 * 1000),
 })
 
-const status = (code: number) => new NextResponse(null, { status: code })
+const reply = (status: number, origin: string | null = null) =>
+  new NextResponse(null, { status, headers: corsHeaders(origin) })
+
+export async function OPTIONS(request: Request) {
+  const resolved = resolveSite(request)
+  return reply(resolved ? 204 : 403, resolved?.origin ?? null)
+}
 
 /** Recebe lotes da gravação de sessão (eventos do rrweb compactados com gzip). */
 export async function POST(request: Request) {
-  if (isBot(request.headers.get('user-agent'))) return status(204)
+  // Só aceita lotes dos sites cadastrados; o site vem da origem.
+  const resolved = resolveSite(request)
+  if (!resolved) return reply(403)
+  const { site, origin } = resolved
+  const status = (code: number) => reply(code, origin)
 
-  const origin = request.headers.get('origin')
-  const host = request.headers.get('x-forwarded-host') || request.headers.get('host')
-  if (origin && host && new URL(origin).host !== host) return status(403)
+  if (isBot(request.headers.get('user-agent'))) return status(204)
 
   if (!rateLimit(`record:${clientKey(request)}`, 60, 60_000)) return status(429)
 
@@ -53,7 +62,7 @@ export async function POST(request: Request) {
   if (!isDatabaseConfigured()) return status(204)
 
   try {
-    const accepted = await saveChunk(parsed.data, data)
+    const accepted = await saveChunk({ ...parsed.data, site: site.id }, data)
     purgeOldRecordings().catch((error) => console.error('[analytics] falha na limpeza:', error.message))
     // 409 avisa o navegador para parar de gravar esta sessão (limite de tamanho).
     return status(accepted ? 204 : 409)

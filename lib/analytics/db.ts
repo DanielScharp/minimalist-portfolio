@@ -85,13 +85,53 @@ const SCHEMA = [
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 ]
 
-/** Retorna o pool, criando as tabelas na primeira chamada. */
+/**
+ * Migrações incrementais: cada uma roda só se a coluna ainda não existir.
+ * A coluna site separa os dados de cada site da central de métricas; os
+ * dados anteriores a ela ficam com o portfólio.
+ */
+const COLUMN_MIGRATIONS = [
+  {
+    table: 'analytics_pageviews',
+    column: 'site',
+    ddl: `ALTER TABLE analytics_pageviews
+            ADD COLUMN site VARCHAR(64) NOT NULL DEFAULT 'portfolio' AFTER id,
+            ADD KEY idx_pv_site (site, created_at),
+            ADD KEY idx_pv_site_page (site, path, view, device, created_at)`,
+  },
+  {
+    table: 'analytics_clicks',
+    column: 'site',
+    ddl: `ALTER TABLE analytics_clicks
+            ADD COLUMN site VARCHAR(64) NOT NULL DEFAULT 'portfolio' AFTER pageview_id,
+            ADD KEY idx_click_site (site, path, view, device, created_at)`,
+  },
+  {
+    table: 'analytics_recordings',
+    column: 'site',
+    ddl: `ALTER TABLE analytics_recordings
+            ADD COLUMN site VARCHAR(64) NOT NULL DEFAULT 'portfolio' AFTER session_id,
+            ADD KEY idx_rec_site (site, started_at)`,
+  },
+]
+
+async function migrate(db: Pool) {
+  for (const statement of SCHEMA) await db.query(statement)
+  for (const { table, column, ddl } of COLUMN_MIGRATIONS) {
+    const [rows] = await db.query(
+      `SELECT COUNT(*) AS total FROM information_schema.COLUMNS
+       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
+      [table, column],
+    )
+    if (Number((rows as { total: number }[])[0]?.total) === 0) await db.query(ddl)
+  }
+}
+
+/** Retorna o pool, criando e atualizando as tabelas na primeira chamada. */
 export async function getDb() {
   const db = getPool()
   if (!schemaReady) {
-    schemaReady = (async () => {
-      for (const statement of SCHEMA) await db.query(statement)
-    })().catch((error) => {
+    schemaReady = migrate(db).catch((error) => {
       schemaReady = null
       throw error
     })

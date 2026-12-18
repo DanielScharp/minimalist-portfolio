@@ -15,12 +15,24 @@ const DEVICE_LABELS: Record<Device, string> = { desktop: 'Desktop', tablet: 'Tab
 const MAX_FRAME_HEIGHT = 12_000
 const RADIUS = 28
 
-export function ClickHeatmap({ pages, days }: { pages: AnalyticsSummary['pages']; days: number }) {
+export function ClickHeatmap({
+  pages,
+  days,
+  site,
+  origin,
+}: {
+  pages: AnalyticsSummary['pages']
+  days: number
+  site: string
+  /** Endereço do site (vazio = o próprio portfólio, mesma origem do painel). */
+  origin: string
+}) {
   const [selected, setSelected] = useState(0)
   const [device, setDevice] = useState<Device>('desktop')
   const [mode, setMode] = useState<Mode>('clicks')
   const [points, setPoints] = useState<Point[]>([])
   const [reach, setReach] = useState<number[]>([])
+  const [dataHeight, setDataHeight] = useState(0)
   const [frameHeight, setFrameHeight] = useState(900)
   const [scale, setScale] = useState(1)
 
@@ -37,7 +49,7 @@ export function ClickHeatmap({ pages, days }: { pages: AnalyticsSummary['pages']
 
   // Busca os cliques da página, aba e dispositivo selecionados.
   useEffect(() => {
-    const params = new URLSearchParams({ path: page.path, device, days: String(days) })
+    const params = new URLSearchParams({ site, path: page.path, device, days: String(days) })
     if (page.view) params.set('view', page.view)
     let cancelled = false
     fetch(`/api/analytics/heatmap?${params}`, { cache: 'no-store' })
@@ -46,6 +58,7 @@ export function ClickHeatmap({ pages, days }: { pages: AnalyticsSummary['pages']
         if (cancelled) return
         setPoints(json.points ?? [])
         setReach(json.reach ?? [])
+        setDataHeight(json.pageHeight ?? 0)
       })
       .catch(() => {
         if (cancelled) return
@@ -55,7 +68,7 @@ export function ClickHeatmap({ pages, days }: { pages: AnalyticsSummary['pages']
     return () => {
       cancelled = true
     }
-  }, [page.path, page.view, device, days])
+  }, [site, page.path, page.view, device, days])
 
   // Ajusta a escala para a página caber na largura do painel.
   useEffect(() => {
@@ -68,13 +81,17 @@ export function ClickHeatmap({ pages, days }: { pages: AnalyticsSummary['pages']
     return () => observer.disconnect()
   }, [width])
 
-  // Mede a altura real da página carregada no iframe (mesma origem).
+  // Mede a altura real da página no iframe. Em outro domínio o navegador não
+  // deixa ler o iframe; aí usa a altura típica registrada pelas visitas.
   const measureFrame = useCallback(() => {
-    const doc = frameRef.current?.contentDocument
-    if (!doc) return
-    const height = Math.max(doc.documentElement.scrollHeight, doc.body?.scrollHeight ?? 0)
-    setFrameHeight(Math.min(Math.max(height, 600), MAX_FRAME_HEIGHT))
-  }, [])
+    let height = 0
+    try {
+      const doc = frameRef.current?.contentDocument
+      if (doc) height = Math.max(doc.documentElement.scrollHeight, doc.body?.scrollHeight ?? 0)
+    } catch {}
+    if (!height) height = dataHeight
+    if (height) setFrameHeight(Math.min(Math.max(height, 600), MAX_FRAME_HEIGHT))
+  }, [dataHeight])
 
   useEffect(() => {
     const timer = window.setInterval(measureFrame, 1500)
@@ -140,9 +157,9 @@ export function ClickHeatmap({ pages, days }: { pages: AnalyticsSummary['pages']
             style={{ width, height: frameHeight, transform: `scale(${scale})` }}
           >
             <iframe
-              key={`${page.path}|${page.view}|${device}`}
+              key={`${site}|${page.path}|${page.view}|${device}`}
               ref={frameRef}
-              src={pageUrl(page.path, page.view)}
+              src={`${origin}${pageUrl(page.path, page.view)}`}
               title="Pré-visualização da página"
               onLoad={measureFrame}
               scrolling="no"

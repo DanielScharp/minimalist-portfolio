@@ -12,6 +12,7 @@ type Row = Record<string, unknown>
 
 export type ChunkMeta = {
   sid: string
+  site: string
   seq: number
   device: string
   vw: number
@@ -37,14 +38,14 @@ export async function saveChunk(meta: ChunkMeta, data: Buffer) {
 
   await db.execute(
     `INSERT INTO analytics_recordings
-       (session_id, device, viewport_w, viewport_h, entry_path, chunk_count, bytes, duration_ms, started_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, 1, ?, ?, UTC_TIMESTAMP(), UTC_TIMESTAMP())
+       (session_id, site, device, viewport_w, viewport_h, entry_path, chunk_count, bytes, duration_ms, started_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, UTC_TIMESTAMP(), UTC_TIMESTAMP())
      ON DUPLICATE KEY UPDATE
        chunk_count = chunk_count + 1,
        bytes = bytes + VALUES(bytes),
        duration_ms = GREATEST(duration_ms, VALUES(duration_ms)),
        updated_at = UTC_TIMESTAMP()`,
-    [meta.sid, meta.device, meta.vw, meta.vh, meta.path, data.length, meta.dur],
+    [meta.sid, meta.site, meta.device, meta.vw, meta.vh, meta.path, data.length, meta.dur],
   )
   return true
 }
@@ -93,7 +94,7 @@ export async function deleteRecordings(sessionIds: string[]) {
 }
 
 /** Lista as gravações do período, com páginas, cliques e origem vindos das métricas da mesma sessão. */
-export async function listRecordings(days: number) {
+export async function listRecordings(site: string, days: number) {
   const db = await getDb()
   const [rows] = await db.query(
     `SELECT r.session_id, r.device, r.viewport_w, r.viewport_h, r.entry_path, r.bytes,
@@ -116,10 +117,10 @@ export async function listRecordings(days: number) {
        WHERE c.created_at >= UTC_TIMESTAMP() - INTERVAL ? DAY
        GROUP BY p.session_id
      ) ck ON ck.session_id = r.session_id
-     WHERE r.started_at >= UTC_TIMESTAMP() - INTERVAL ? DAY
+     WHERE r.site = ? AND r.started_at >= UTC_TIMESTAMP() - INTERVAL ? DAY
      ORDER BY r.started_at DESC
      LIMIT 200`,
-    [days + 1, days + 1, days],
+    [days + 1, days + 1, site, days],
   )
   return (rows as Row[]).map((r) => ({
     sessionId: String(r.session_id),

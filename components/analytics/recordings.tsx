@@ -24,7 +24,7 @@ function formatBytes(bytes: number) {
   return bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
 }
 
-export function SessionRecordings({ days }: { days: number }) {
+export function SessionRecordings({ days, site }: { days: number; site: string }) {
   const [recordings, setRecordings] = useState<RecordingSummary[]>([])
   const [retentionDays, setRetentionDays] = useState(30)
   const [loading, setLoading] = useState(true)
@@ -33,7 +33,7 @@ export function SessionRecordings({ days }: { days: number }) {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const response = await fetch(`/api/analytics/recordings?days=${days}`, { cache: 'no-store' })
+      const response = await fetch(`/api/analytics/recordings?site=${site}&days=${days}`, { cache: 'no-store' })
       const json = await response.json()
       setRecordings(json.recordings ?? [])
       if (json.retentionDays) setRetentionDays(json.retentionDays)
@@ -42,7 +42,7 @@ export function SessionRecordings({ days }: { days: number }) {
     } finally {
       setLoading(false)
     }
-  }, [days])
+  }, [days, site])
 
   useEffect(() => {
     load()

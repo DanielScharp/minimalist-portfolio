@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import { Poppins } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
-import { AnalyticsTracker } from '@/components/analytics-tracker'
-import { SessionRecorder } from '@/components/session-recorder'
+import Script from 'next/script'
 import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/seo'
 import './globals.css'
 
@@ -112,8 +111,8 @@ export default function RootLayout({
       <body className={`${poppins.className} font-sans antialiased`}>
         {children}
         <Analytics />
-        <AnalyticsTracker />
-        <SessionRecorder />
+        {/* Central de métricas própria (cliques, rolagem e gravação de sessão) */}
+        <Script src="/t.js" strategy="afterInteractive" />
       </body>
     </html>
   )
