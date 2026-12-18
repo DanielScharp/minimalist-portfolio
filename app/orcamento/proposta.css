@@ -79,3 +79,33 @@
 @media (max-width:560px){.orc-page{padding:0}.orc-page .doc{border-radius:0}.doc .apv .bt{flex:1 1 100%}}
 @media print{.orc-page{background:#fff;padding:0}.orc-page .doc{box-shadow:none}.doc .apv .bts{display:none}}
 .doc h1,.doc h2{font-weight:800}.doc b,.doc summary,.doc th{font-weight:700}
+/* Celular: tabela vira lista, totais e aprovação mais compactos */
+@media (max-width:600px){
+  .doc{font-size:15px}
+  .doc .s{padding:32px 18px}
+  .doc .cov{padding-top:24px;padding-bottom:32px}
+  .doc .cov .hd{margin-bottom:32px}
+  .doc .cov .meta{text-align:left;width:100%}
+  .doc .for{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+  .doc .for b{overflow-wrap:anywhere}
+  .doc .for div:last-child{grid-column:1/-1}
+  .doc .dtw{overflow:visible}
+  .doc table,.doc tbody,.doc tr,.doc td{display:block;width:100%}
+  .doc thead{display:none}
+  .doc tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--dl)}
+  .doc td{padding:0;border:0}
+  .doc td:first-child{grid-column:1/-1}
+  .doc td:nth-child(2){display:none}
+  .doc td:nth-child(3){color:var(--dm);font-size:13.5px;text-align:left}
+  .doc td:nth-child(4){font-weight:700}
+  .doc .tt{max-width:none}
+  .doc .tt .big{font-size:17px;align-items:baseline}
+  .doc .tt .big span{flex:1}
+  .doc .cards{grid-template-columns:1fr}
+  .doc .cd{padding:14px}
+  .doc .apv .op{grid-template-columns:20px minmax(0,1fr);row-gap:2px}
+  .doc .apv .op .pr{grid-column:2;text-align:left}
+  .doc .apv .res div:first-child b{font-size:18px}
+  .doc .cta .ct{flex-direction:column;gap:4px}
+  .doc .foot{padding:14px 18px;flex-direction:column;gap:4px}
+}
