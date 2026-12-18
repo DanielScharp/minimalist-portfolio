@@ -109,3 +109,4 @@
   .doc .cta .ct{flex-direction:column;gap:4px}
   .doc .foot{padding:14px 18px;flex-direction:column;gap:4px}
 }
+.doc .cd .preco{white-space:normal}
