@@ -107,4 +107,19 @@ export async function getHeatmap(opts: { path: string; view: string | null; devi
   return rows.map((r) => ({ x: num(r.x), y: num(r.y) }))
 }
 
+/**
+ * Até onde cada visualização chegou, em pixels da página (parte de baixo da
+ * tela no ponto mais fundo da rolagem). Base do mapa de calor da rolagem.
+ */
+export async function getScrollReach(opts: { path: string; view: string | null; device: string; days: number }) {
+  const rows = await select(
+    `SELECT ROUND(max_scroll / 100 * page_h) AS reach FROM analytics_pageviews
+     WHERE path = ? AND view <=> ? AND device = ? AND page_h > 0
+       AND created_at >= UTC_TIMESTAMP() - INTERVAL ? DAY
+     ORDER BY created_at DESC LIMIT 5000`,
+    [opts.path, opts.view, opts.device, opts.days],
+  )
+  return rows.map((r) => num(r.reach))
+}
+
 export type AnalyticsSummary = Awaited<ReturnType<typeof getSummary>>
