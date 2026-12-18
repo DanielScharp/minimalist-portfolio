@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Poppins } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
+import { AnalyticsTracker } from '@/components/analytics-tracker'
 import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/seo'
 import './globals.css'
 
@@ -110,6 +111,7 @@ export default function RootLayout({
       <body className={`${poppins.className} font-sans antialiased`}>
         {children}
         <Analytics />
+        <AnalyticsTracker />
       </body>
     </html>
   )

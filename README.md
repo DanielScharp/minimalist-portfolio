@@ -161,6 +161,21 @@ CONTACT_TO=para-onde-enviar@dominio.com
 
 Sem essas variáveis, o restante do site funciona normalmente e o formulário apenas avisa que o envio não está configurado.
 
+### Métricas próprias (opcional)
+
+O site tem um monitoramento próprio de cliques, rolagem e tempo na página, gravado num banco MySQL e exibido no painel privado em `/painel` (mapa de calor, gráficos e tabelas). Não grava IP, cookies de rastreamento nem textos digitados, e descarta bots. As tabelas são criadas sozinhas no primeiro acesso.
+
+```env
+DB_HOST=127.0.0.1                # padrão; na Hostinger use 127.0.0.1
+DB_PORT=3306
+DB_USER=usuario_do_banco
+DB_PASSWORD=senha_do_banco
+DB_NAME=nome_do_banco
+ANALYTICS_PASSWORD=senha-do-painel  # mínimo de 8 caracteres
+```
+
+Sem o banco configurado, o script de coleta continua rodando e a API apenas descarta os eventos.
+
 ### Outros comandos
 
 | Comando | Descrição |
