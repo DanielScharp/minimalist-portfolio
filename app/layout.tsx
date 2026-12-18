@@ -14,6 +14,14 @@ const clarityScript = `
 })(window, document, "clarity", "script", "${CLARITY_PROJECT_ID}");
 `
 
+// Tag do Google (Google Ads), contêiner GTM-5MKS6SX8
+const GOOGLE_TAG_ID = 'GTM-5MKS6SX8'
+const googleTagScript = `
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+`
+
 const poppins = Poppins({ 
   subsets: ["latin"],
   weight: ['300', '400', '500', '600', '700'],
@@ -80,6 +88,12 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <head>
+        {/* Tag do Google (Google Ads) */}
+        <script
+          async
+          src={`https://www.googletagmanager.com/gtm.js?id=${GOOGLE_TAG_ID}`}
+        />
+        <script dangerouslySetInnerHTML={{ __html: googleTagScript }} />
         {/* Microsoft Clarity: mapas de calor e gravações de sessão */}
         <script
           type="text/javascript"
