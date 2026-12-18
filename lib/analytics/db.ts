@@ -62,6 +62,27 @@ const SCHEMA = [
     KEY idx_click_page (path, view, device, created_at),
     KEY idx_click_pv (pageview_id)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+  `CREATE TABLE IF NOT EXISTS analytics_recordings (
+    session_id CHAR(36) NOT NULL PRIMARY KEY,
+    device VARCHAR(8) NOT NULL,
+    viewport_w SMALLINT UNSIGNED NOT NULL,
+    viewport_h SMALLINT UNSIGNED NOT NULL,
+    entry_path VARCHAR(255) NOT NULL,
+    chunk_count INT UNSIGNED NOT NULL DEFAULT 0,
+    bytes INT UNSIGNED NOT NULL DEFAULT 0,
+    duration_ms INT UNSIGNED NOT NULL DEFAULT 0,
+    started_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    KEY idx_rec_started (started_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+  `CREATE TABLE IF NOT EXISTS analytics_recording_chunks (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    session_id CHAR(36) NOT NULL,
+    seq INT UNSIGNED NOT NULL,
+    data MEDIUMBLOB NOT NULL,
+    created_at DATETIME NOT NULL,
+    UNIQUE KEY uq_chunk (session_id, seq)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 ]
 
 /** Retorna o pool, criando as tabelas na primeira chamada. */

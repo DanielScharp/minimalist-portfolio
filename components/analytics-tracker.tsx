@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import { deviceType, sessionId, shouldTrack, uuid } from '@/lib/analytics/client'
 
 /**
  * Coleta leve e anônima de comportamento: cliques (posição e elemento),
@@ -10,50 +11,11 @@ import { usePathname } from 'next/navigation'
  */
 
 const ENDPOINT = '/api/track'
-const IGNORE_KEY = 'analytics:ignore'
-const SESSION_KEY = 'analytics:sid'
 const VIEW_ATTR = 'data-analytics-view'
 const FLUSH_INTERVAL_MS = 15_000
 const MAX_BUFFERED_CLICKS = 20
 
 type Click = { x: number; y: number; t: string | null }
-
-function uuid() {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0
-    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16)
-  })
-}
-
-function sessionId() {
-  try {
-    let sid = sessionStorage.getItem(SESSION_KEY)
-    if (!sid) {
-      sid = uuid()
-      sessionStorage.setItem(SESSION_KEY, sid)
-    }
-    return sid
-  } catch {
-    return uuid()
-  }
-}
-
-function shouldTrack(pathname: string) {
-  if (window.self !== window.top) return false // pré-visualização do mapa de calor
-  if (pathname.startsWith('/painel')) return false
-  if (navigator.webdriver) return false
-  try {
-    if (localStorage.getItem(IGNORE_KEY) === '1') return false
-  } catch {}
-  return true
-}
-
-function deviceType(width: number) {
-  if (width < 768) return 'mobile'
-  if (width < 1024) return 'tablet'
-  return 'desktop'
-}
 
 function referrerHost() {
   try {

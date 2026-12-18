@@ -176,6 +176,8 @@ ANALYTICS_PASSWORD=senha-do-painel  # mínimo de 8 caracteres
 
 Sem o banco configurado, o script de coleta continua rodando e a API apenas descarta os eventos.
 
+O painel também reproduz **gravações de sessão** feitas com [rrweb](https://github.com/rrweb-io/rrweb): página, mouse, rolagem e cliques. Tudo o que é digitado em campos fica mascarado, e qualquer elemento com `data-rr-mask` tem o texto escondido (`data-rr-block` não é gravado). Os eventos vão em lotes compactados com gzip; cada sessão grava no máximo 30 minutos e 15 MB. As gravações são apagadas depois de 30 dias (`ANALYTICS_RECORDING_DAYS`) e, se passarem de 1 GB no total, as mais antigas saem primeiro.
+
 ### Outros comandos
 
 | Comando | Descrição |

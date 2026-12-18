@@ -7,6 +7,7 @@ import { LogOut, RefreshCw } from 'lucide-react'
 import type { AnalyticsSummary } from '@/lib/analytics/queries'
 import { formatDuration, formatNumber, pageLabel } from './format'
 import { ClickHeatmap } from './heatmap'
+import { SessionRecordings } from './recordings'
 
 const PERIODS = [
   { days: 1, label: '24h' },
@@ -178,6 +179,8 @@ export function AnalyticsDashboard() {
           </section>
 
           <ClickHeatmap pages={data.pages} days={days} />
+
+          <SessionRecordings days={days} />
 
           <section className="grid gap-4 lg:grid-cols-2">
             <Panel title="Páginas e abas">
