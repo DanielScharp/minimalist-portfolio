@@ -223,6 +223,14 @@ export const portfolioData = {
       description: "Landing page de restaurante italiano com pratos assinatura em abas, cardápio interativo, depoimentos e reserva via WhatsApp",
       tech: ["React", "Vite", "SSG"],
       liveUrl: "https://velluto.danielscharp.com.br/",
+    },
+    {
+      title: "Trama Agência de Moda",
+      category: "SinglePage",
+      image: "/trama.danielscharp.com.br.png",
+      description: "Site de agência de modelos com campanhas, serviços, FAQ em acordeão, formulários de inscrição e briefing e horários de casting",
+      tech: ["React", "Vite", "SSG"],
+      liveUrl: "https://trama.danielscharp.com.br/",
     }
   ] as {
     title: string
