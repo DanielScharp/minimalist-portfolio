@@ -14,6 +14,18 @@ const clarityScript = `
 })(window, document, "clarity", "script", "${CLARITY_PROJECT_ID}");
 `
 
+// Tags do Google: um contêiner para o Google Ads e outro para o Google Analytics.
+// Os dois compartilham o mesmo dataLayer, inicializado uma única vez.
+const GOOGLE_TAG_IDS = [
+  'GTM-5MKS6SX8', // Google Ads
+  'GTM-K4HFMV34', // Google Analytics
+]
+const googleTagScript = `
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+`
+
 const poppins = Poppins({ 
   subsets: ["latin"],
   weight: ['300', '400', '500', '600', '700'],
@@ -80,6 +92,15 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <head>
+        {/* Tags do Google (Google Ads e Google Analytics) */}
+        {GOOGLE_TAG_IDS.map((id) => (
+          <script
+            key={id}
+            async
+            src={`https://www.googletagmanager.com/gtm.js?id=${id}`}
+          />
+        ))}
+        <script dangerouslySetInnerHTML={{ __html: googleTagScript }} />
         {/* Microsoft Clarity: mapas de calor e gravações de sessão */}
         <script
           type="text/javascript"
