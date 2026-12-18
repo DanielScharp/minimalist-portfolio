@@ -4,6 +4,16 @@ import { Analytics } from '@vercel/analytics/next'
 import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/seo'
 import './globals.css'
 
+const CLARITY_PROJECT_ID = 'zv0nfx0mt1'
+
+const clarityScript = `
+(function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+})(window, document, "clarity", "script", "${CLARITY_PROJECT_ID}");
+`
+
 const poppins = Poppins({ 
   subsets: ["latin"],
   weight: ['300', '400', '500', '600', '700'],
@@ -69,6 +79,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR">
+      <head>
+        {/* Microsoft Clarity: mapas de calor e gravações de sessão */}
+        <script
+          type="text/javascript"
+          dangerouslySetInnerHTML={{ __html: clarityScript }}
+        />
+      </head>
       <body className={`${poppins.className} font-sans antialiased`}>
         {children}
         <Analytics />
