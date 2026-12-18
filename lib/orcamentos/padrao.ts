@@ -32,6 +32,8 @@ export const OPCIONAIS_SITE: Item[] = [
   { id: 'op-analise', nome: 'Análise inicial de comportamento', descricao: 'Análise única depois de 30 dias de dados, com relatório e plano de melhorias.', qtd: 1, preco: 350, unidade: 'unico', opcional: true },
 ]
 
+export const APROVACAO: Bloco = { tipo: 'aprovacao', titulo: 'Vamos começar?', texto: 'Marque abaixo os serviços adicionais que deseja e envie a sua aprovação pelo WhatsApp ou por e-mail. A mensagem já sai pronta com o número do orçamento, a revisão e o valor. O projeto começa após o pagamento da entrada de 50%.' }
+
 // {cliente} é trocado pelo nome do cliente na hora de exibir.
 export const blocosPropostaDeSite = (): Bloco[] => [
   { tipo: 'capa', sobretitulo: 'Proposta comercial', titulo: 'Um site sob medida para {cliente}', subtitulo: 'Código próprio, rápido e pensado para transformar visitas em contatos. Abaixo estão o escopo, o prazo e o investimento.' },
@@ -61,5 +63,5 @@ export const blocosPropostaDeSite = (): Bloco[] => [
     { t: 'E se eu ainda não tiver domínio?', d: 'Eu ajudo a escolher e registrar. O domínio custa cerca de R$ 40 por ano.' },
     { t: 'Quando o prazo começa?', d: 'A partir do recebimento de todos os materiais da lista acima.' },
   ] },
-  { tipo: 'aprovacao', titulo: 'Vamos começar?', texto: 'Marque abaixo os serviços adicionais que deseja e envie a sua aprovação pelo WhatsApp ou por e-mail. A mensagem já sai pronta com o número do orçamento, a revisão e o valor. O projeto começa após o pagamento da entrada de 50%.' },
+  APROVACAO,
 ]
