@@ -193,7 +193,7 @@ export const portfolioData = {
     {
       title: "Dom Navalha Barbearia",
       category: "SinglePage",
-      image: "/barbearia.danielscharp.com.br.png",
+      image: "/barbearia.danielscharp.com.br.png?v=2",
       description: "Landing page de barbearia com catálogo de estilos interativo, tabela de preços e agendamento via WhatsApp",
       tech: ["React", "Vite", "SSG"],
       liveUrl: "https://barbearia.danielscharp.com.br/",
