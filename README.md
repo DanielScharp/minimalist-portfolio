@@ -161,9 +161,22 @@ CONTACT_TO=para-onde-enviar@dominio.com
 
 Sem essas variáveis, o restante do site funciona normalmente e o formulário apenas avisa que o envio não está configurado.
 
-### Métricas próprias (opcional)
+### Central de métricas (opcional)
 
-O site tem um monitoramento próprio de cliques, rolagem e tempo na página, gravado num banco MySQL e exibido no painel privado em `/painel` (mapa de calor, gráficos e tabelas). Não grava IP, cookies de rastreamento nem textos digitados, e descarta bots. As tabelas são criadas sozinhas no primeiro acesso.
+O site é também uma **central de métricas** para outros sites: cliques, rolagem, tempo na página e gravações de sessão, tudo gravado num banco MySQL e exibido no painel privado em `/painel` (mapas de calor de cliques e de rolagem, gráficos, tabelas e replay das sessões). Não grava IP, cookies de rastreamento nem textos digitados, e descarta bots.
+
+**Instalar num site** (qualquer tecnologia: Next, React/Vite, HTML puro, WordPress):
+
+```html
+<script src="https://danielscharp.com.br/t.js" async></script>
+```
+
+- O site é identificado pelo domínio de origem. Só aceitam eventos os domínios dos projetos do portfólio (`liveUrl` em `lib/portfolio-data.ts`) e os de `ANALYTICS_SITES`.
+- `data-record="false"` no script desliga a gravação de sessão nesse site.
+- `data-analytics-view="nome"` num elemento faz cada aba (sem mudar a URL) contar como uma visualização.
+- `?analytics=ignore` na URL de um site faz o navegador não ser contado nele; `?analytics=track` volta a contar.
+
+**Variáveis de ambiente:**
 
 ```env
 DB_HOST=127.0.0.1                # padrão; na Hostinger use 127.0.0.1
@@ -172,11 +185,13 @@ DB_USER=usuario_do_banco
 DB_PASSWORD=senha_do_banco
 DB_NAME=nome_do_banco
 ANALYTICS_PASSWORD=senha-do-painel  # mínimo de 8 caracteres
+ANALYTICS_SITES=cliente.com.br=Cliente X, loja.com=Loja  # opcional: sites fora do portfólio
+ANALYTICS_RECORDING_DAYS=30         # opcional: por quantos dias guardar as gravações
 ```
 
-Sem o banco configurado, o script de coleta continua rodando e a API apenas descarta os eventos.
+As tabelas são criadas e atualizadas sozinhas no primeiro acesso. Cada sessão grava no máximo 30 minutos e 15 MB; se as gravações passarem de 1 GB no total, as mais antigas saem primeiro.
 
-O painel também reproduz **gravações de sessão** feitas com [rrweb](https://github.com/rrweb-io/rrweb): página, mouse, rolagem e cliques. Tudo o que é digitado em campos fica mascarado, e qualquer elemento com `data-rr-mask` tem o texto escondido (`data-rr-block` não é gravado). Os eventos vão em lotes compactados com gzip; cada sessão grava no máximo 30 minutos e 15 MB. As gravações são apagadas depois de 30 dias (`ANALYTICS_RECORDING_DAYS`) e, se passarem de 1 GB no total, as mais antigas saem primeiro.
+O código dos scripts fica em `analytics-client/`. Depois de mudar algo lá, gere `public/t.js` e `public/t-rec.js` com `pnpm build:analytics` e faça commit dos dois arquivos.
 
 ### Outros comandos
 

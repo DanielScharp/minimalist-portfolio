@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { isBot } from '@/lib/analytics/bot'
 import { getDb, isDatabaseConfigured } from '@/lib/analytics/db'
 import { clientKey, rateLimit } from '@/lib/analytics/rate-limit'
+import { corsHeaders, resolveSite } from '@/lib/analytics/sites'
 
 export const runtime = 'nodejs'
 
@@ -33,34 +34,37 @@ const payloadSchema = z.object({
     .default([]),
 })
 
-const noContent = () => new NextResponse(null, { status: 204 })
+const reply = (status: number, origin: string | null = null) =>
+  new NextResponse(null, { status, headers: corsHeaders(origin) })
+
+/** Pré-verificação CORS (navegadores antigos ou envio com outro Content-Type). */
+export async function OPTIONS(request: Request) {
+  const resolved = resolveSite(request)
+  return reply(resolved ? 204 : 403, resolved?.origin ?? null)
+}
 
 export async function POST(request: Request) {
+  // Só aceita eventos dos sites cadastrados; o site vem da origem, não do corpo.
+  const resolved = resolveSite(request)
+  if (!resolved) return reply(403)
+  const { site, origin } = resolved
+
   // Bots e navegadores automatizados são descartados sem erro.
-  if (isBot(request.headers.get('user-agent'))) return noContent()
+  if (isBot(request.headers.get('user-agent'))) return reply(204, origin)
 
-  // Só aceita eventos enviados pelo próprio site.
-  const origin = request.headers.get('origin')
-  const host = request.headers.get('x-forwarded-host') || request.headers.get('host')
-  if (origin && host && new URL(origin).host !== host) {
-    return new NextResponse(null, { status: 403 })
-  }
-
-  if (!rateLimit(`track:${clientKey(request)}`, 120, 60_000)) {
-    return new NextResponse(null, { status: 429 })
-  }
+  if (!rateLimit(`track:${clientKey(request)}`, 120, 60_000)) return reply(429, origin)
 
   const body = await request.text()
-  if (body.length > MAX_BODY_BYTES) return new NextResponse(null, { status: 413 })
+  if (body.length > MAX_BODY_BYTES) return reply(413, origin)
 
   let data: z.infer<typeof payloadSchema>
   try {
     data = payloadSchema.parse(JSON.parse(body))
   } catch {
-    return new NextResponse(null, { status: 400 })
+    return reply(400, origin)
   }
 
-  if (!isDatabaseConfigured()) return noContent()
+  if (!isDatabaseConfigured()) return reply(204, origin)
 
   try {
     const db = await getDb()
@@ -68,25 +72,25 @@ export async function POST(request: Request) {
 
     await db.execute(
       `INSERT INTO analytics_pageviews
-         (id, session_id, path, view, referrer_host, device, viewport_w, viewport_h,
+         (id, site, session_id, path, view, referrer_host, device, viewport_w, viewport_h,
           page_h, max_scroll, duration_ms, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), UTC_TIMESTAMP())
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), UTC_TIMESTAMP())
        ON DUPLICATE KEY UPDATE
          max_scroll = GREATEST(max_scroll, VALUES(max_scroll)),
          duration_ms = GREATEST(duration_ms, VALUES(duration_ms)),
          page_h = GREATEST(page_h, VALUES(page_h)),
          updated_at = UTC_TIMESTAMP()`,
-      [data.pv, data.sid, data.path, view, data.ref || null, data.device, data.vw, data.vh,
+      [data.pv, site.id, data.sid, data.path, view, data.ref || null, data.device, data.vw, data.vh,
         data.ph, data.scroll, data.dur],
     )
 
     if (data.clicks.length > 0) {
       const rows = data.clicks.map((c) => [
-        data.pv, data.path, view, data.device, c.x, c.y, c.t || null,
+        data.pv, site.id, data.path, view, data.device, c.x, c.y, c.t || null,
       ])
       await db.query(
-        `INSERT INTO analytics_clicks (pageview_id, path, view, device, x_center, y, target, created_at)
-         VALUES ${rows.map(() => '(?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())').join(', ')}`,
+        `INSERT INTO analytics_clicks (pageview_id, site, path, view, device, x_center, y, target, created_at)
+         VALUES ${rows.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())').join(', ')}`,
         rows.flat(),
       )
     }
@@ -94,5 +98,5 @@ export async function POST(request: Request) {
     console.error('[analytics] falha ao gravar evento:', (error as Error).message)
   }
 
-  return noContent()
+  return reply(204, origin)
 }

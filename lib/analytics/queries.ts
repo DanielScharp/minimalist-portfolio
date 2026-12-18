@@ -17,8 +17,10 @@ async function select(sql: string, params: unknown[] = []) {
   return rows as Row[]
 }
 
-export async function getSummary(days: number) {
-  const since = `created_at >= UTC_TIMESTAMP() - INTERVAL ${days} DAY`
+export async function getSummary(site: string, days: number) {
+  // days é um inteiro já validado (clampDays); o site vai como parâmetro.
+  const since = `site = ? AND created_at >= UTC_TIMESTAMP() - INTERVAL ${days} DAY`
+  const params = [site]
 
   const [totals, daily, pages, devices, referrers, targets, clickTotals] = await Promise.all([
     select(
@@ -27,32 +29,38 @@ export async function getSummary(days: number) {
               SUM(max_scroll >= 25) AS s25, SUM(max_scroll >= 50) AS s50,
               SUM(max_scroll >= 75) AS s75, SUM(max_scroll >= 95) AS s100
        FROM analytics_pageviews WHERE ${since}`,
+      params,
     ),
     select(
       `SELECT ${LOCAL_DAY} AS day, COUNT(*) AS pageviews, COUNT(DISTINCT session_id) AS sessions
        FROM analytics_pageviews WHERE ${since} GROUP BY day ORDER BY day`,
+      params,
     ),
     select(
       `SELECT path, view, COUNT(*) AS views, AVG(duration_ms) AS avg_duration,
               AVG(max_scroll) AS avg_scroll
        FROM analytics_pageviews WHERE ${since}
        GROUP BY path, view ORDER BY views DESC LIMIT 30`,
+      params,
     ),
     select(
       `SELECT device, COUNT(*) AS views FROM analytics_pageviews WHERE ${since}
        GROUP BY device ORDER BY views DESC`,
+      params,
     ),
     select(
       `SELECT COALESCE(referrer_host, '(direto)') AS host, COUNT(*) AS views
        FROM analytics_pageviews WHERE ${since}
        GROUP BY host ORDER BY views DESC LIMIT 10`,
+      params,
     ),
     select(
       `SELECT target, path, view, COUNT(*) AS clicks FROM analytics_clicks
        WHERE ${since} AND target IS NOT NULL
        GROUP BY target, path, view ORDER BY clicks DESC LIMIT 20`,
+      params,
     ),
-    select(`SELECT COUNT(*) AS clicks FROM analytics_clicks WHERE ${since}`),
+    select(`SELECT COUNT(*) AS clicks FROM analytics_clicks WHERE ${since}`, params),
   ])
 
   const t = totals[0] ?? {}
@@ -96,13 +104,15 @@ export async function getSummary(days: number) {
   }
 }
 
-export async function getHeatmap(opts: { path: string; view: string | null; device: string; days: number }) {
+type PageFilter = { site: string; path: string; view: string | null; device: string; days: number }
+
+export async function getHeatmap(opts: PageFilter) {
   const rows = await select(
     `SELECT x_center AS x, y FROM analytics_clicks
-     WHERE path = ? AND view <=> ? AND device = ?
+     WHERE site = ? AND path = ? AND view <=> ? AND device = ?
        AND created_at >= UTC_TIMESTAMP() - INTERVAL ? DAY
      ORDER BY id DESC LIMIT 5000`,
-    [opts.path, opts.view, opts.device, opts.days],
+    [opts.site, opts.path, opts.view, opts.device, opts.days],
   )
   return rows.map((r) => ({ x: num(r.x), y: num(r.y) }))
 }
@@ -111,15 +121,31 @@ export async function getHeatmap(opts: { path: string; view: string | null; devi
  * Até onde cada visualização chegou, em pixels da página (parte de baixo da
  * tela no ponto mais fundo da rolagem). Base do mapa de calor da rolagem.
  */
-export async function getScrollReach(opts: { path: string; view: string | null; device: string; days: number }) {
+export async function getScrollReach(opts: PageFilter) {
   const rows = await select(
-    `SELECT ROUND(max_scroll / 100 * page_h) AS reach FROM analytics_pageviews
-     WHERE path = ? AND view <=> ? AND device = ? AND page_h > 0
+    `SELECT ROUND(max_scroll / 100 * page_h) AS reach, page_h FROM analytics_pageviews
+     WHERE site = ? AND path = ? AND view <=> ? AND device = ? AND page_h > 0
        AND created_at >= UTC_TIMESTAMP() - INTERVAL ? DAY
      ORDER BY created_at DESC LIMIT 5000`,
-    [opts.path, opts.view, opts.device, opts.days],
+    [opts.site, opts.path, opts.view, opts.device, opts.days],
   )
-  return rows.map((r) => num(r.reach))
+  const heights = rows.map((r) => num(r.page_h)).sort((a, b) => a - b)
+  return {
+    reach: rows.map((r) => num(r.reach)),
+    // Altura típica (mediana) da página: usada quando o painel não consegue
+    // medir a página de outro domínio dentro do iframe.
+    pageHeight: heights.length ? heights[Math.floor(heights.length / 2)] : 0,
+  }
+}
+
+/** Volume recente de cada site, para o seletor do painel. */
+export async function getSiteVolumes(days: number) {
+  const rows = await select(
+    `SELECT site, COUNT(*) AS views FROM analytics_pageviews
+     WHERE created_at >= UTC_TIMESTAMP() - INTERVAL ? DAY GROUP BY site`,
+    [days],
+  )
+  return new Map(rows.map((r) => [String(r.site), num(r.views)]))
 }
 
 export type AnalyticsSummary = Awaited<ReturnType<typeof getSummary>>

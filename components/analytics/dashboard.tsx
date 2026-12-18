@@ -18,10 +18,16 @@ const PERIODS = [
 
 const IGNORE_KEY = 'analytics:ignore'
 const DEVICE_LABELS: Record<string, string> = { desktop: 'Desktop', tablet: 'Tablet', mobile: 'Celular' }
+const SITE_KEY = 'analytics:site'
+const MAIN_SITE = 'portfolio'
+
+type SiteOption = { id: string; name: string; host: string; origin: string; views: number }
 
 export function AnalyticsDashboard() {
   const router = useRouter()
   const [days, setDays] = useState(30)
+  const [sites, setSites] = useState<SiteOption[]>([])
+  const [site, setSite] = useState(MAIN_SITE)
   const [data, setData] = useState<AnalyticsSummary | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -34,6 +40,25 @@ export function AnalyticsDashboard() {
     setIgnoreSelf(stored !== '0')
   }, [])
 
+  // Lista de sites da central e o último site escolhido.
+  useEffect(() => {
+    const saved = localStorage.getItem(SITE_KEY)
+    if (saved) setSite(saved)
+    fetch('/api/analytics/sites', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : { sites: [] }))
+      .then((json) => setSites(json.sites ?? []))
+      .catch(() => {})
+  }, [])
+
+  const chooseSite = (id: string) => {
+    setSite(id)
+    localStorage.setItem(SITE_KEY, id)
+  }
+
+  const current = sites.find((s) => s.id === site)
+  // O portfólio é a mesma origem do painel; os demais abrem pelo próprio domínio.
+  const siteOrigin = site === MAIN_SITE ? '' : current?.origin ?? ''
+
   const toggleIgnoreSelf = () => {
     const next = !ignoreSelf
     localStorage.setItem(IGNORE_KEY, next ? '1' : '0')
@@ -44,7 +69,7 @@ export function AnalyticsDashboard() {
     setLoading(true)
     setError(null)
     try {
-      const response = await fetch(`/api/analytics/summary?days=${days}`, { cache: 'no-store' })
+      const response = await fetch(`/api/analytics/summary?site=${site}&days=${days}`, { cache: 'no-store' })
       const json = await response.json()
       if (response.status === 401) return router.refresh()
       if (!response.ok) throw new Error(json.message || 'Erro ao carregar as métricas.')
@@ -54,7 +79,7 @@ export function AnalyticsDashboard() {
     } finally {
       setLoading(false)
     }
-  }, [days, router])
+  }, [days, site, router])
 
   useEffect(() => {
     load()
@@ -77,6 +102,20 @@ export function AnalyticsDashboard() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={site}
+            onChange={(e) => chooseSite(e.target.value)}
+            aria-label="Site"
+            className="h-9 max-w-[14rem] cursor-pointer rounded-lg border border-border bg-card px-2 text-sm text-foreground"
+          >
+            {sites.length === 0 && <option value={site}>Portfólio</option>}
+            {sites.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+                {s.views ? ` (${formatNumber(s.views)})` : ''}
+              </option>
+            ))}
+          </select>
           <div className="flex rounded-lg border border-border bg-card p-1" role="group" aria-label="Período">
             {PERIODS.map((p) => (
               <button
@@ -178,9 +217,9 @@ export function AnalyticsDashboard() {
             </Panel>
           </section>
 
-          <ClickHeatmap pages={data.pages} days={days} />
+          <ClickHeatmap pages={data.pages} days={days} site={site} origin={siteOrigin} />
 
-          <SessionRecordings days={days} />
+          <SessionRecordings days={days} site={site} />
 
           <section className="grid gap-4 lg:grid-cols-2">
             <Panel title="Páginas e abas">
@@ -220,6 +259,8 @@ export function AnalyticsDashboard() {
         </>
       )}
 
+      {current && <InstallPanel site={current} />}
+
       <footer className="flex flex-wrap items-center gap-2 pb-6 text-xs text-muted-foreground">
         <input id="ignore-self" type="checkbox" checked={ignoreSelf} onChange={toggleIgnoreSelf} className="accent-[var(--accent)]" />
         <label htmlFor="ignore-self" className="cursor-pointer">
@@ -227,6 +268,47 @@ export function AnalyticsDashboard() {
         </label>
       </footer>
     </div>
+  )
+}
+
+function InstallPanel({ site }: { site: SiteOption }) {
+  const [copied, setCopied] = useState(false)
+  const scriptUrl = `${typeof window === "undefined" ? "" : window.location.origin}/t.js`
+  const snippet = `<script src="${scriptUrl}" async></script>`
+  const ignoreUrl = site.origin ? `${site.origin}/?analytics=ignore` : null
+
+  return (
+    <Panel title={`Instalar em ${site.name}`}>
+      <p className="mb-2 text-xs text-muted-foreground">
+        Cole esta linha no <code className="font-mono">&lt;head&gt;</code> de {site.host || 'o site'}. Funciona em qualquer tecnologia
+        (Next, React/Vite, HTML puro, WordPress). Para não gravar a sessão, acrescente{' '}
+        <code className="font-mono">data-record=&quot;false&quot;</code>.
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <code className="flex-1 overflow-x-auto font-mono whitespace-nowrap rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground">
+          {snippet}
+        </code>
+        <button
+          onClick={() => {
+            navigator.clipboard.writeText(snippet).then(() => {
+              setCopied(true)
+              window.setTimeout(() => setCopied(false), 2000)
+            })
+          }}
+          className="h-9 cursor-pointer rounded-lg border border-border px-3 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          {copied ? 'Copiado' : 'Copiar'}
+        </button>
+      </div>
+      {ignoreUrl && site.id !== MAIN_SITE && (
+        <p className="mt-3 text-xs text-muted-foreground">
+          Para não contar as suas visitas nesse site, abra uma vez neste navegador:{' '}
+          <a href={ignoreUrl} target="_blank" rel="noreferrer" className="text-accent underline">
+            {ignoreUrl}
+          </a>
+        </p>
+      )}
+    </Panel>
   )
 }
 
