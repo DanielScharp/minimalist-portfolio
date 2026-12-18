@@ -44,8 +44,8 @@ export function PortfolioSection({ data = portfolioData }: PortfolioSectionProps
             key={project.liveUrl}
             className="group relative flex flex-col bg-secondary rounded-xl md:rounded-2xl border border-border overflow-hidden transition-all duration-300 hover:border-accent hover:shadow-xl hover:shadow-accent/10 focus-within:border-accent"
           >
-            {/* Mesma proporção dos prints (1400x860), para a imagem aparecer inteira */}
-            <div className="relative aspect-[1400/860] overflow-hidden bg-background">
+            {/* 16:9: os prints dos projetos devem ter essa proporção para aparecer inteiros */}
+            <div className="relative aspect-video overflow-hidden bg-background">
               {/* Clickable image: opens the live site. Sits under the overlay; the overlay
                   lets clicks through except on its own buttons, so Git never triggers it. */}
               <a
