@@ -6,6 +6,7 @@ import { Panel } from './dashboard'
 import { pageLabel, pageUrl } from './format'
 
 type Device = 'desktop' | 'tablet' | 'mobile'
+type Mode = 'clicks' | 'scroll'
 type Point = { x: number; y: number }
 
 // Largura em que a página é desenhada para cada tipo de dispositivo.
@@ -17,7 +18,9 @@ const RADIUS = 28
 export function ClickHeatmap({ pages, days }: { pages: AnalyticsSummary['pages']; days: number }) {
   const [selected, setSelected] = useState(0)
   const [device, setDevice] = useState<Device>('desktop')
+  const [mode, setMode] = useState<Mode>('clicks')
   const [points, setPoints] = useState<Point[]>([])
+  const [reach, setReach] = useState<number[]>([])
   const [frameHeight, setFrameHeight] = useState(900)
   const [scale, setScale] = useState(1)
 
@@ -38,9 +41,17 @@ export function ClickHeatmap({ pages, days }: { pages: AnalyticsSummary['pages']
     if (page.view) params.set('view', page.view)
     let cancelled = false
     fetch(`/api/analytics/heatmap?${params}`, { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : { points: [] }))
-      .then((json) => !cancelled && setPoints(json.points ?? []))
-      .catch(() => !cancelled && setPoints([]))
+      .then((r) => (r.ok ? r.json() : { points: [], reach: [] }))
+      .then((json) => {
+        if (cancelled) return
+        setPoints(json.points ?? [])
+        setReach(json.reach ?? [])
+      })
+      .catch(() => {
+        if (cancelled) return
+        setPoints([])
+        setReach([])
+      })
     return () => {
       cancelled = true
     }
@@ -72,14 +83,25 @@ export function ClickHeatmap({ pages, days }: { pages: AnalyticsSummary['pages']
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (canvas) drawHeatmap(canvas, points, width, frameHeight)
-  }, [points, width, frameHeight])
+    if (!canvas) return
+    if (mode === 'clicks') drawHeatmap(canvas, points, width, frameHeight)
+    else drawScrollmap(canvas, reach, width, frameHeight, scale)
+  }, [mode, points, reach, width, frameHeight, scale])
 
   return (
     <Panel
-      title="Mapa de calor dos cliques"
+      title={mode === 'clicks' ? 'Mapa de calor dos cliques' : 'Mapa de calor da rolagem'}
       actions={
         <div className="flex flex-wrap items-center gap-2">
+          <SegmentedControl
+            label="Tipo de mapa"
+            value={mode}
+            onChange={setMode}
+            options={[
+              ['clicks', 'Cliques'],
+              ['scroll', 'Rolagem'],
+            ]}
+          />
           <select
             value={selected}
             onChange={(e) => setSelected(Number(e.target.value))}
@@ -93,28 +115,25 @@ export function ClickHeatmap({ pages, days }: { pages: AnalyticsSummary['pages']
               </option>
             ))}
           </select>
-          <div className="flex rounded-lg border border-border p-0.5" role="group" aria-label="Dispositivo">
-            {(Object.keys(FRAME_WIDTH) as Device[]).map((d) => (
-              <button
-                key={d}
-                onClick={() => setDevice(d)}
-                className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                  device === d ? 'bg-accent/15 text-foreground' : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {DEVICE_LABELS[d]}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            label="Dispositivo"
+            value={device}
+            onChange={setDevice}
+            options={(Object.keys(FRAME_WIDTH) as Device[]).map((d) => [d, DEVICE_LABELS[d]])}
+          />
         </div>
       }
     >
       <p className="mb-3 text-xs text-muted-foreground">
-        {points.length === 0
-          ? 'Nenhum clique registrado nesta página e dispositivo no período.'
-          : `${points.length} cliques. Áreas mais quentes receberam mais cliques.`}
+        {mode === 'clicks'
+          ? points.length === 0
+            ? 'Nenhum clique registrado nesta página e dispositivo no período.'
+            : `${points.length} cliques. Áreas mais quentes receberam mais cliques.`
+          : reach.length === 0
+            ? 'Nenhuma visualização registrada nesta página e dispositivo no período.'
+            : `${reach.length} visualizações. Vermelho: quase todos viram esse trecho; azul: poucos chegaram até ali. As linhas marcam até onde 75%, 50% e 25% dos visitantes rolaram.`}
       </p>
-      <div ref={wrapperRef} className="w-full overflow-hidden rounded-lg border border-border bg-background">
+      <div ref={wrapperRef} className="max-h-[75vh] w-full overflow-x-hidden overflow-y-auto rounded-lg border border-border bg-background">
         <div style={{ height: frameHeight * scale }}>
           <div
             className="relative mx-auto origin-top-left"
@@ -140,6 +159,109 @@ export function ClickHeatmap({ pages, days }: { pages: AnalyticsSummary['pages']
       </div>
     </Panel>
   )
+}
+
+function SegmentedControl<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string
+  value: T
+  onChange: (value: T) => void
+  options: [T, string][]
+}) {
+  return (
+    <div className="flex rounded-lg border border-border p-0.5" role="group" aria-label={label}>
+      {options.map(([key, text]) => (
+        <button
+          key={key}
+          onClick={() => onChange(key)}
+          aria-pressed={value === key}
+          className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+            value === key ? 'bg-accent/15 text-foreground' : 'text-muted-foreground hover:text-foreground'
+          }`}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * Mapa de rolagem: para cada altura da página, a fração das visualizações
+ * que chegou a ver aquele trecho. Também marca até onde 75%, 50% e 25%
+ * dos visitantes rolaram.
+ */
+function drawScrollmap(canvas: HTMLCanvasElement, reach: number[], width: number, height: number, scale: number) {
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  ctx.clearRect(0, 0, width, height)
+  if (reach.length === 0) return
+
+  const sorted = [...reach].sort((a, b) => a - b)
+  const n = sorted.length
+  // Quantas visualizações chegaram pelo menos até y (busca binária).
+  const reachedAt = (y: number) => {
+    let lo = 0
+    let hi = n
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1
+      if (sorted[mid] < y) lo = mid + 1
+      else hi = mid
+    }
+    return n - lo
+  }
+
+  const band = 6
+  for (let y = 0; y < height; y += band) {
+    const fraction = reachedAt(y + band / 2) / n
+    if (fraction === 0) {
+      ctx.fillStyle = 'rgba(15,23,42,0.6)' // ninguém chegou até aqui
+    } else {
+      const [r, g, b] = heatColor(fraction)
+      ctx.fillStyle = `rgba(${r},${g},${b},0.38)`
+    }
+    ctx.fillRect(0, y, width, band)
+  }
+
+  const fontSize = Math.round(13 / scale)
+  ctx.font = `600 ${fontSize}px ui-sans-serif, system-ui, sans-serif`
+  // Quando várias marcas caem no mesmo lugar (ex.: todos chegaram ao fim),
+  // mostra só a maior fatia: "pelo menos 75% chegaram até aqui".
+  const marks: { share: number; y: number }[] = []
+  for (const share of [0.75, 0.5, 0.25]) {
+    const index = Math.min(n - 1, Math.max(0, Math.floor(n * (1 - share))))
+    const y = Math.min(sorted[index], height - 2)
+    if (marks.some((m) => Math.abs(m.y - y) < 28 / scale)) continue
+    marks.push({ share, y })
+  }
+
+  for (const { y } of marks) {
+    ctx.setLineDash([10 / scale, 6 / scale])
+    ctx.lineWidth = 2 / scale
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'
+    ctx.beginPath()
+    ctx.moveTo(0, y)
+    ctx.lineTo(width, y)
+    ctx.stroke()
+    ctx.setLineDash([])
+
+    const text = `${Math.round((reachedAt(y) / n) * 100)}% chegaram até aqui`
+    const padX = 8 / scale
+    const boxH = fontSize + 10 / scale
+    const boxW = ctx.measureText(text).width + padX * 2
+    const boxY = Math.max(0, y - boxH - 4 / scale)
+    ctx.fillStyle = 'rgba(11,13,18,0.85)'
+    ctx.fillRect(12 / scale, boxY, boxW, boxH)
+    ctx.fillStyle = '#ffffff'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(text, 12 / scale + padX, boxY + boxH / 2)
+  }
 }
 
 /**

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { isAuthenticated } from '@/lib/analytics/auth'
 import { isDatabaseConfigured } from '@/lib/analytics/db'
-import { clampDays, getHeatmap } from '@/lib/analytics/queries'
+import { clampDays, getHeatmap, getScrollReach } from '@/lib/analytics/queries'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -10,7 +10,7 @@ const DEVICES = ['mobile', 'tablet', 'desktop']
 
 export async function GET(request: Request) {
   if (!(await isAuthenticated())) return NextResponse.json({ message: 'Não autorizado.' }, { status: 401 })
-  if (!isDatabaseConfigured()) return NextResponse.json({ points: [] })
+  if (!isDatabaseConfigured()) return NextResponse.json({ points: [], reach: [] })
 
   const params = new URL(request.url).searchParams
   const path = params.get('path') || '/'
@@ -20,13 +20,9 @@ export async function GET(request: Request) {
   }
 
   try {
-    const points = await getHeatmap({
-      path,
-      view: params.get('view') || null,
-      device,
-      days: clampDays(params.get('days')),
-    })
-    return NextResponse.json({ points })
+    const filters = { path, view: params.get('view') || null, device, days: clampDays(params.get('days')) }
+    const [points, reach] = await Promise.all([getHeatmap(filters), getScrollReach(filters)])
+    return NextResponse.json({ points, reach })
   } catch (error) {
     console.error('[analytics] falha no mapa de calor:', (error as Error).message)
     return NextResponse.json({ message: 'Não foi possível ler o banco de dados.' }, { status: 500 })
