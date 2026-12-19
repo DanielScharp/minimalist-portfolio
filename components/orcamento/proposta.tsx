@@ -57,11 +57,23 @@ function SecaoBloco({ b, o }: { b: Bloco; o: Orcamento }) {
       return (
         <section className="s cov">
           <div className="hd">
-            <span className="logo"><span className="mark">{o.empresa.marca}</span>{o.empresa.nome}</span>
-            <div className="meta">Orçamento {o.numero}<br />Revisão {o.revisao}<br />Emitido em {data(o.emitidoEm)}</div>
+            {o.marcaCliente ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="logo-cliente" src={o.marcaCliente.logo} alt={o.marcaCliente.nome} width={o.marcaCliente.logoLargura} height={o.marcaCliente.logoAltura} />
+            ) : (
+              <span className="logo"><span className="mark">{o.empresa.marca}</span>{o.empresa.nome}</span>
+            )}
+            <div className="meta">
+              {o.marcaCliente && <>Proposta de {o.empresa.nome}<br /></>}
+              Orçamento {o.numero}<br />Revisão {o.revisao}<br />Emitido em {data(o.emitidoEm)}
+            </div>
           </div>
           <p className="ey">{preencher(b.sobretitulo, o)}</p>
-          <h1>{preencher(b.titulo, o)}</h1>
+          <h1>
+            {o.marcaCliente
+              ? b.titulo.split('{cliente}').flatMap((parte, n) => (n ? [<span className="hl" key={n}>{o.cliente}</span>, parte] : [parte]))
+              : preencher(b.titulo, o)}
+          </h1>
           <p className="sub">{preencher(b.subtitulo, o)}</p>
           <div className="for">
             <div><span>Para</span><b>{o.cliente}</b></div>
@@ -69,6 +81,24 @@ function SecaoBloco({ b, o }: { b: Bloco; o: Orcamento }) {
             <div><span>Contato</span><b>{o.empresa.telefone}</b></div>
             <div><span>E-mail</span><b>{o.empresa.email}</b></div>
           </div>
+        </section>
+      )
+    case 'numeros':
+      return (
+        <section className="s nums">
+          {b.itens.map((i) => <div key={i.t}><b>{i.t}</b><span>{i.d}</span></div>)}
+        </section>
+      )
+    case 'estudo':
+      return (
+        <section className="s estudo">
+          <p className="ey">{preencher(b.sobretitulo, o)}</p>
+          {h2(b.titulo)}
+          <p className="lead">{preencher(b.intro, o)}</p>
+          <div className="cards">
+            {b.itens.map((i) => <div className="cd" key={i.t}><b>{i.t}</b><p>{i.d}</p></div>)}
+          </div>
+          {b.fecho && <p className="fecho">{preencher(b.fecho, o)}</p>}
         </section>
       )
     case 'texto':
@@ -103,7 +133,7 @@ function SecaoBloco({ b, o }: { b: Bloco; o: Orcamento }) {
             {ops.map((i) => (
               <div className="cd" key={i.id}>
                 <b>{i.nome}</b>
-                <p className="num preco">{rotuloPreco(i)}{i.qtd > 1 ? ` × ${i.qtd}` : ''}</p>
+                <p className="num preco">{rotuloPreco(i)}{(i.quantidadeMaxima ?? 1) > 1 ? ' cada, escolha quantas' : i.qtd > 1 ? ` × ${i.qtd}` : ''}</p>
                 {i.descricao && <p>{i.descricao}</p>}
               </div>
             ))}
@@ -170,7 +200,7 @@ function SecaoBloco({ b, o }: { b: Bloco; o: Orcamento }) {
 
 export function Proposta({ o }: { o: Orcamento }) {
   return (
-    <article className="doc">
+    <article className={o.marcaCliente ? `doc tema-${o.marcaCliente.tema}` : 'doc'}>
       {o.blocos.map((b, n) => <SecaoBloco key={n} b={b} o={o} />)}
       <div className="foot">
         <span>{o.empresa.razaoSocial}{o.empresa.documento ? ` · ${o.empresa.documento}` : ''}</span>

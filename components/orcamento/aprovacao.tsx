@@ -19,14 +19,42 @@ type Props = {
 // valor e os serviços adicionais marcados. Ela vale como registro do aceite até a plataforma ter o aceite por código.
 export function Aprovacao({ numero, revisao, titulo, cliente, itens, pagamento, descontoPct, whatsapp, email }: Props) {
   const opcionais = itens.filter((i) => i.opcional)
-  const [marcados, setMarcados] = useState<string[]>([])
-  const c = useMemo(() => calcular(itens, pagamento, descontoPct, marcados), [itens, pagamento, descontoPct, marcados])
+  // id do opcional marcado -> quantidade escolhida
+  const [marcados, setMarcados] = useState<Record<string, number>>({})
 
-  const alternar = (id: string) =>
-    setMarcados((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]))
+  const itensEscolhidos = useMemo(
+    () => itens.map((i) => (i.opcional && marcados[i.id] ? { ...i, qtd: marcados[i.id] } : i)),
+    [itens, marcados],
+  )
+  const c = useMemo(
+    () => calcular(itensEscolhidos, pagamento, descontoPct, Object.keys(marcados)),
+    [itensEscolhidos, pagamento, descontoPct, marcados],
+  )
 
-  const escolhidos = opcionais.filter((i) => marcados.includes(i.id))
+  const alternar = (i: Item) =>
+    setMarcados((m) => {
+      const novo = { ...m }
+      if (novo[i.id]) delete novo[i.id]
+      else novo[i.id] = 1
+      return novo
+    })
+
+  const mudarQtd = (i: Item, delta: number) =>
+    setMarcados((m) => {
+      const atual = m[i.id] ?? 0
+      const qtd = Math.min(i.quantidadeMaxima ?? 1, Math.max(0, atual + delta))
+      const novo = { ...m }
+      if (qtd === 0) delete novo[i.id]
+      else novo[i.id] = qtd
+      return novo
+    })
+
+  const escolhidos = itensEscolhidos.filter((i) => i.opcional && marcados[i.id])
   const entrada = (c.total * pagamento.partes[0]) / 100
+  const descreve = (i: Item) =>
+    i.quantidadeMaxima && i.unidade !== 'minimo'
+      ? `${i.nome} × ${i.qtd} (${rotuloPreco(i)} cada, total ${dinheiro(i.qtd * i.preco)})`
+      : `${i.nome} (${rotuloPreco(i)})`
 
   const mensagem = [
     `Olá, Daniel! Aprovo o orçamento ${numero}, revisão ${revisao} (${titulo}), para ${cliente}.`,
@@ -36,7 +64,7 @@ export function Aprovacao({ numero, revisao, titulo, cliente, itens, pagamento, 
     c.mensal > 0 ? `Serviços mensais: ${dinheiro(c.mensal)}/mês, cobrados à parte.` : null,
     '',
     escolhidos.length
-      ? `Serviços adicionais escolhidos:\n${escolhidos.map((i) => `- ${i.nome} (${rotuloPreco(i)})`).join('\n')}`
+      ? `Serviços adicionais escolhidos:\n${escolhidos.map((i) => `- ${descreve(i)}`).join('\n')}`
       : 'Não quero serviços adicionais: só o desenvolvimento do site.',
   ]
     .filter((l) => l !== null)
@@ -49,13 +77,30 @@ export function Aprovacao({ numero, revisao, titulo, cliente, itens, pagamento, 
     <div className="apv">
       <fieldset>
         <legend>Serviços adicionais (opcional)</legend>
-        {opcionais.map((i) => (
-          <label key={i.id} className="op">
-            <input type="checkbox" checked={marcados.includes(i.id)} onChange={() => alternar(i.id)} />
-            <span className="nm">{i.nome}</span>
-            <span className="num pr">{rotuloPreco(i)}</span>
-          </label>
-        ))}
+        {opcionais.map((i) => {
+          const qtd = marcados[i.id] ?? 0
+          const comQtd = (i.quantidadeMaxima ?? 1) > 1
+          return (
+            <div key={i.id} className={comQtd ? 'op-linha com-qtd' : 'op-linha'}>
+              <label className="op">
+                <input type="checkbox" checked={qtd > 0} onChange={() => alternar(i)} />
+                <span className="nm">{i.nome}</span>
+                <span className="num pr">
+                  {rotuloPreco(i)}
+                  {comQtd && ' cada'}
+                </span>
+              </label>
+              {comQtd && (
+                <div className="qtd" role="group" aria-label={`Quantidade de ${i.nome}`}>
+                  <button type="button" onClick={() => mudarQtd(i, -1)} disabled={qtd === 0} aria-label="Diminuir">−</button>
+                  <output aria-live="polite">{qtd}</output>
+                  <button type="button" onClick={() => mudarQtd(i, 1)} disabled={qtd >= (i.quantidadeMaxima ?? 1)} aria-label="Aumentar">+</button>
+                  <span className="sub">{qtd > 0 ? `= ${dinheiro(qtd * i.preco)}` : 'Escolha quantas'}</span>
+                </div>
+              )}
+            </div>
+          )
+        })}
       </fieldset>
       <div className="res" aria-live="polite">
         <div><span>Investimento do projeto</span><b className="num">{dinheiro(c.total)}</b></div>

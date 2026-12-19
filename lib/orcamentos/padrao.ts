@@ -22,7 +22,7 @@ export const PORTFOLIO: Projeto[] = [
 ]
 
 export const OPCIONAIS_SITE: Item[] = [
-  { id: 'op-pagina', nome: 'Página adicional', qtd: 1, preco: 250, unidade: 'unico', opcional: true },
+  { id: 'op-pagina', nome: 'Página adicional', qtd: 1, preco: 250, unidade: 'unico', opcional: true, quantidadeMaxima: 20 },
   { id: 'op-gmn', nome: 'Google Meu Negócio', qtd: 1, preco: 350, unidade: 'unico', opcional: true },
   { id: 'op-manut', nome: 'Manutenção Profissional', qtd: 1, preco: 199, unidade: 'mensal', opcional: true },
   { id: 'op-monit', nome: 'Monitoramento de comportamento', descricao: 'Mapas de calor, gravações de sessão e relatório mensal com 3 a 5 sugestões de melhoria.', qtd: 1, preco: 150, unidade: 'mensal', opcional: true },
