@@ -62,8 +62,15 @@
 .doc .apv{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;align-items:start}
 .doc .apv fieldset{border:1px solid rgba(255,255,255,.16);border-radius:var(--dr);padding:8px 14px 10px;margin:0}
 .doc .apv legend{font-size:12px;color:#c7cede;padding:0 6px;font-family:var(--font-mono),monospace}
-.doc .apv .op{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;font-size:14.5px}
-.doc .apv .op:last-child{border-bottom:0}
+.doc .apv .op-linha{border-bottom:1px solid rgba(255,255,255,.08);padding:9px 0}
+.doc .apv .op-linha:last-child{border-bottom:0}
+.doc .apv .op{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:start;cursor:pointer;font-size:14.5px}
+.doc .apv .qtd{display:flex;align-items:center;gap:8px;margin:8px 0 0 30px}
+.doc .apv .qtd button{width:32px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font:600 18px/1 system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
+.doc .apv .qtd button:disabled{opacity:.35;cursor:default}
+.doc .apv .qtd button:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}
+.doc .apv .qtd output{min-width:24px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.doc .apv .qtd .sub{font-size:13px;color:#c7cede;font-variant-numeric:tabular-nums}
 .doc .apv .op input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--da)}
 .doc .apv .op .pr{color:#c7cede;font-size:13px;white-space:normal;text-align:right}
 .doc .apv .res{background:rgba(255,255,255,.06);border-radius:var(--dr);padding:14px 16px}

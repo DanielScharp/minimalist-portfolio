@@ -11,6 +11,8 @@ export type Item = {
   preco: number
   unidade: Unidade
   opcional: boolean
+  // Opcional em que o cliente escolhe a quantidade na aprovação (ex.: páginas adicionais). Até este máximo.
+  quantidadeMaxima?: number
 }
 
 export type Pagamento = {

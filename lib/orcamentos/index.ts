@@ -44,7 +44,7 @@ const blocosLabash = (): Bloco[] => {
 
 const ITENS_LABASH: Item[] = [
   { id: 'site', nome: 'Site Institucional', descricao: 'Até 5 páginas: início, sobre, serviços, galeria e contato.', qtd: 1, preco: 4755, unidade: 'unico', opcional: false },
-  { id: 'op-pagina', nome: 'Página adicional', descricao: 'Site Institucional já inclui até 5 páginas: início, sobre, serviços, galeria e contato. Qualquer página adicional será cobrado um valor adicional conforme estabelecido.', qtd: 1, preco: 250, unidade: 'unico', opcional: true },
+  { id: 'op-pagina', nome: 'Página adicional', descricao: 'Site Institucional já inclui até 5 páginas: início, sobre, serviços, galeria e contato. Qualquer página adicional será cobrado um valor adicional conforme estabelecido.', qtd: 1, preco: 250, unidade: 'unico', opcional: true, quantidadeMaxima: 20 },
   { id: 'op-monit', nome: 'Monitoramento de comportamento', descricao: 'Mapas de calor, gravações de sessão e relatório mensal com 3 a 5 sugestões de melhoria.', qtd: 1, preco: 150, unidade: 'mensal', opcional: true },
   { id: 'op-monit-mel', nome: 'Monitoramento + melhorias', descricao: 'Relatório mensal de comportamento e até 4 melhorias pequenas por mês aplicadas no site. Sai 23% mais barato que contratar os dois separados.', qtd: 1, preco: 300, unidade: 'mensal', opcional: true },
   { id: 'op-mel', nome: 'Plano mensal de melhorias', descricao: 'Até 4 melhorias pequenas por mês, sem monitoramento. Sai 25% mais barato que 4 pedidos avulsos.', qtd: 1, preco: 240, unidade: 'mensal', opcional: true },

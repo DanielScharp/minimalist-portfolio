@@ -133,7 +133,7 @@ function SecaoBloco({ b, o }: { b: Bloco; o: Orcamento }) {
             {ops.map((i) => (
               <div className="cd" key={i.id}>
                 <b>{i.nome}</b>
-                <p className="num preco">{rotuloPreco(i)}{i.qtd > 1 ? ` × ${i.qtd}` : ''}</p>
+                <p className="num preco">{rotuloPreco(i)}{(i.quantidadeMaxima ?? 1) > 1 ? ' cada, escolha quantas' : i.qtd > 1 ? ` × ${i.qtd}` : ''}</p>
                 {i.descricao && <p>{i.descricao}</p>}
               </div>
             ))}
