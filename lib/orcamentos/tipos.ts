@@ -23,14 +23,14 @@ export type Bloco =
   // Pilares do estudo da marca: observação (d) e a decisão de projeto que ela gerou (r).
   | { tipo: 'pilares'; sobretitulo: string; titulo: string; intro: string; itens: Par[]; fecho?: string }
   // Mapa das páginas do site proposto.
-  | { tipo: 'solucao'; sobretitulo: string; titulo: string; intro: string; paginas: { nome: string; papel: string; texto: string; conteudo: string[] }[] }
+  | { tipo: 'solucao'; sobretitulo: string; titulo: string; intro: string; paginas: { nome: string; papel: string; texto: string; conteudo: string[] }[]; fecho?: string }
   | { tipo: 'entregaveis'; sobretitulo: string; titulo: string; intro: string; itens: Par[] }
   | { tipo: 'projetos'; sobretitulo: string; titulo: string; intro: string; itens: Projeto[]; mais?: { texto: string; url: string } }
   | { tipo: 'investimentoDestaque'; sobretitulo: string; titulo: string; rotulo: string; descricao: string; porque: string }
   // Serviços complementares agrupados por categoria; ids apontam para itens opcionais do orçamento.
   | { tipo: 'adicionais'; sobretitulo: string; titulo: string; intro: string; grupos: GrupoAdicionais[]; regras?: string }
 
-export type GrupoAdicionais = { titulo: string; descricao: string; ids: string[] }
+export type GrupoAdicionais = { titulo: string; descricao: string; ids: string[]; nota?: string }
 
 export type Empresa = {
   nome: string
@@ -65,4 +65,8 @@ export type Orcamento = {
   itens: Item[]
   blocos: Bloco[]
   marcaCliente?: MarcaCliente
+  /** Esconde o número da revisão na capa, no rodapé e na mensagem de aprovação. */
+  ocultarRevisao?: boolean
+  /** Substitui o texto do rodapé (razão social, documento e número). */
+  rodape?: string
 }

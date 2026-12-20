@@ -6,7 +6,7 @@ import type { GrupoAdicionais } from '@/lib/orcamentos/tipos'
 
 type Props = {
   numero: string
-  revisao: number
+  revisao?: number
   titulo: string
   cliente: string
   itens: Item[]
@@ -65,8 +65,10 @@ export function Aprovacao({ numero, revisao, titulo, cliente, itens, pagamento, 
       ? `${i.nome} × ${i.qtd} (${rotuloPreco(i)} cada, total ${dinheiro(i.qtd * i.preco)})`
       : `${i.nome} (${rotuloPreco(i)})`
 
+  const referencia = revisao ? `${numero}, revisão ${revisao}` : numero
+
   const mensagemDetalhada = [
-    `Olá, Daniel! Aprovo o orçamento ${numero}, revisão ${revisao} (${titulo}), para ${cliente}.`,
+    `Olá, Daniel! Aprovo o orçamento ${referencia} (${titulo}), para ${cliente}.`,
     '',
     `Desenvolvimento do site: ${dinheiro(base.total)}.`,
     pontuais.length ? `Serviços pontuais: ${pontuais.map(descreve).join('; ')}. Subtotal: ${dinheiro(valorPontuais)}.` : null,
@@ -80,7 +82,7 @@ export function Aprovacao({ numero, revisao, titulo, cliente, itens, pagamento, 
     .join('\n')
 
   const mensagemSimples = [
-    `Olá, Daniel! Aprovo o orçamento ${numero}, revisão ${revisao} (${titulo}), para ${cliente}.`,
+    `Olá, Daniel! Aprovo o orçamento ${referencia} (${titulo}), para ${cliente}.`,
     '',
     `Investimento do projeto: ${dinheiro(c.total)}.`,
     `Forma de pagamento: ${pagamento.nome}. Entrada: ${dinheiro(entrada)}.`,
@@ -96,7 +98,7 @@ export function Aprovacao({ numero, revisao, titulo, cliente, itens, pagamento, 
   const mensagem = detalhado ? mensagemDetalhada : mensagemSimples
 
   const linkWhats = `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensagem)}`
-  const linkEmail = `mailto:${email}?subject=${encodeURIComponent(`Aprovação do orçamento ${numero}, revisão ${revisao}`)}&body=${encodeURIComponent(mensagem)}`
+  const linkEmail = `mailto:${email}?subject=${encodeURIComponent(`Aprovação do orçamento ${referencia}`)}&body=${encodeURIComponent(mensagem)}`
 
   return (
     <div className={detalhado ? 'apv det' : 'apv'}>

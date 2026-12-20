@@ -313,3 +313,7 @@
 }
 .tema-labash .res-etapa span,.tema-labash .pgs .pn{color:#8a5a00}
 .tema-labash .estudo:not(.pilares) .lead{margin-top:0}
+
+/* Versão 5: fecho da solução e nota de grupo dos adicionais */
+.doc .fecho-sol{margin:22px 0 0;padding:16px 18px;border-left:3px solid var(--da);background:#fff;border-radius:0 var(--dr) var(--dr) 0;font-size:15px;line-height:1.6}
+.doc .grp-nota{margin:12px 0 0;font-size:14px;color:var(--dm);line-height:1.55}
