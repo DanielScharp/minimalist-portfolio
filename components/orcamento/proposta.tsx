@@ -66,7 +66,7 @@ function SecaoBloco({ b, o }: { b: Bloco; o: Orcamento }) {
             )}
             <div className="meta">
               {o.marcaCliente && <>Proposta de {o.empresa.nome}<br /></>}
-              Orçamento {o.numero}<br />Revisão {o.revisao}<br />Emitido em {data(o.emitidoEm)}
+              Orçamento {o.numero}<br />{!o.ocultarRevisao && <>Revisão {o.revisao}<br /></>}Emitido em {data(o.emitidoEm)}
             </div>
           </div>
           <p className="ey">{preencher(b.sobretitulo, o)}</p>
@@ -144,6 +144,7 @@ function SecaoBloco({ b, o }: { b: Bloco; o: Orcamento }) {
               </li>
             ))}
           </ol>
+          {b.fecho && <p className="fecho-sol">{preencher(b.fecho, o)}</p>}
         </section>
       )
     case 'entregaveis':
@@ -232,6 +233,7 @@ function SecaoBloco({ b, o }: { b: Bloco; o: Orcamento }) {
                   )
                 })}
               </div>
+              {g.nota && <p className="grp-nota">{g.nota}</p>}
             </div>
           ))}
           {b.regras && <p className="regras pre">{preencher(b.regras, o)}</p>}
@@ -333,7 +335,7 @@ function SecaoBloco({ b, o }: { b: Bloco; o: Orcamento }) {
           <p>{preencher(b.texto, o)}</p>
           <Aprovacao
             numero={o.numero}
-            revisao={o.revisao}
+            revisao={o.ocultarRevisao ? undefined : o.revisao}
             titulo={o.titulo}
             cliente={o.cliente}
             itens={o.itens}
@@ -356,8 +358,14 @@ export function Proposta({ o }: { o: Orcamento }) {
     <article className={o.marcaCliente ? `doc tema-${o.marcaCliente.tema}` : 'doc'}>
       {o.blocos.map((b, n) => <SecaoBloco key={n} b={b} o={o} />)}
       <div className="foot">
-        <span>{o.empresa.razaoSocial}{o.empresa.documento ? ` · ${o.empresa.documento}` : ''}</span>
-        <span>Orçamento {o.numero} · revisão {o.revisao}</span>
+        {o.rodape ? (
+          <span>{o.rodape}</span>
+        ) : (
+          <>
+            <span>{o.empresa.razaoSocial}{o.empresa.documento ? ` · ${o.empresa.documento}` : ''}</span>
+            <span>Orçamento {o.numero} · revisão {o.revisao}</span>
+          </>
+        )}
       </div>
     </article>
   )

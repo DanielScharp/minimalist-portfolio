@@ -5,6 +5,7 @@ import { PAGAMENTOS } from './regras'
 import { APROVACAO, EMPRESA, blocosPropostaDeSite } from './padrao'
 import type { Item } from './regras'
 import { LABASH_V2 } from './labash-v2'
+import { LABASH_V5 } from './labash-v5'
 import type { Bloco, Orcamento } from './tipos'
 
 // Labash: montado no protótipo (2026-0044, revisão 2, emitida em 18/12/2026) e trazido para cá pelo "Copiar para gerar PDF".
@@ -126,6 +127,8 @@ const ORCAMENTOS: Record<string, Orcamento> = {
     marcaCliente: { tema: 'labash', nome: 'Labash', logo: '/orcamentos/marcas/labash.png', logoLargura: 839, logoAltura: 223 },
   },  // Segunda versão vestida com a marca: narrativa comercial reescrita (revisão 4).
   '7exeuz56ByGFJ_38iguTgw': LABASH_V2,
+  // Versão 5: ajustes de Daniel sobre a versão 4 (número 2026-01, sem revisão visível).
+  BNYzDOl446qtWRrrCFpL2w: LABASH_V5,
 }
 
 const FORMATO_ID = /^[A-Za-z0-9_-]{22}$/
