@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { calcular, dinheiro, rotuloPreco, type Item, type Pagamento } from '@/lib/orcamentos/regras'
+import type { GrupoAdicionais } from '@/lib/orcamentos/tipos'
 
 type Props = {
   numero: string
@@ -13,11 +14,14 @@ type Props = {
   descontoPct: number
   whatsapp: string
   email: string
+  // detalhado: resumo separa projeto, adicionais pontuais e mensalidades; grupos organiza os seletores.
+  detalhado?: boolean
+  grupos?: GrupoAdicionais[]
 }
 
 // Sem back-end, a aprovação é uma mensagem escrita do cliente (WhatsApp ou e-mail) que cita número, revisão,
 // valor e os serviços adicionais marcados. Ela vale como registro do aceite até a plataforma ter o aceite por código.
-export function Aprovacao({ numero, revisao, titulo, cliente, itens, pagamento, descontoPct, whatsapp, email }: Props) {
+export function Aprovacao({ numero, revisao, titulo, cliente, itens, pagamento, descontoPct, whatsapp, email, detalhado, grupos }: Props) {
   const opcionais = itens.filter((i) => i.opcional)
   // id do opcional marcado -> quantidade escolhida
   const [marcados, setMarcados] = useState<Record<string, number>>({})
@@ -50,13 +54,32 @@ export function Aprovacao({ numero, revisao, titulo, cliente, itens, pagamento, 
     })
 
   const escolhidos = itensEscolhidos.filter((i) => i.opcional && marcados[i.id])
+  const base = useMemo(() => calcular(itens, pagamento, descontoPct), [itens, pagamento, descontoPct])
+  const pontuais = escolhidos.filter((i) => i.unidade !== 'mensal' && i.unidade !== 'minimo' && i.unidade !== 'anual')
+  const mensais = escolhidos.filter((i) => i.unidade === 'mensal')
+  const porPedido = escolhidos.filter((i) => i.unidade === 'minimo')
+  const valorPontuais = c.total - base.total
   const entrada = (c.total * pagamento.partes[0]) / 100
   const descreve = (i: Item) =>
     i.quantidadeMaxima && i.unidade !== 'minimo'
       ? `${i.nome} × ${i.qtd} (${rotuloPreco(i)} cada, total ${dinheiro(i.qtd * i.preco)})`
       : `${i.nome} (${rotuloPreco(i)})`
 
-  const mensagem = [
+  const mensagemDetalhada = [
+    `Olá, Daniel! Aprovo o orçamento ${numero}, revisão ${revisao} (${titulo}), para ${cliente}.`,
+    '',
+    `Desenvolvimento do site: ${dinheiro(base.total)}.`,
+    pontuais.length ? `Serviços pontuais: ${pontuais.map(descreve).join('; ')}. Subtotal: ${dinheiro(valorPontuais)}.` : null,
+    `Total do projeto: ${dinheiro(c.total)}.`,
+    `Forma de pagamento: ${pagamento.nome}. Entrada: ${dinheiro(entrada)}. Saldo na entrega: ${dinheiro(c.total - entrada)}.`,
+    mensais.length ? `Mensalidades, cobradas à parte: ${mensais.map(descreve).join('; ')}. Total: ${dinheiro(c.mensal)}/mês.` : null,
+    porPedido.length ? `Por pedido, sob consulta: ${porPedido.map((i) => `${i.nome} (${rotuloPreco(i)})`).join('; ')}.` : null,
+    escolhidos.length ? null : 'Não quero serviços complementares: só o desenvolvimento do site.',
+  ]
+    .filter((l) => l !== null)
+    .join('\n')
+
+  const mensagemSimples = [
     `Olá, Daniel! Aprovo o orçamento ${numero}, revisão ${revisao} (${titulo}), para ${cliente}.`,
     '',
     `Investimento do projeto: ${dinheiro(c.total)}.`,
@@ -70,14 +93,20 @@ export function Aprovacao({ numero, revisao, titulo, cliente, itens, pagamento, 
     .filter((l) => l !== null)
     .join('\n')
 
+  const mensagem = detalhado ? mensagemDetalhada : mensagemSimples
+
   const linkWhats = `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensagem)}`
   const linkEmail = `mailto:${email}?subject=${encodeURIComponent(`Aprovação do orçamento ${numero}, revisão ${revisao}`)}&body=${encodeURIComponent(mensagem)}`
 
   return (
-    <div className="apv">
-      <fieldset>
-        <legend>Serviços adicionais (opcional)</legend>
-        {opcionais.map((i) => {
+    <div className={detalhado ? 'apv det' : 'apv'}>
+      {(detalhado && grupos?.length
+        ? grupos.map((g) => ({ titulo: g.titulo, lista: g.ids.map((id) => opcionais.find((i) => i.id === id)).filter((i): i is Item => !!i) }))
+        : [{ titulo: 'Serviços adicionais (opcional)', lista: opcionais }]
+      ).map((grupo, gi) => (
+      <fieldset key={grupo.titulo} className={gi > 0 ? 'mais' : undefined}>
+        <legend>{grupo.titulo}</legend>
+        {grupo.lista.map((i) => {
           const qtd = marcados[i.id] ?? 0
           const comQtd = (i.quantidadeMaxima ?? 1) > 1
           return (
@@ -102,6 +131,26 @@ export function Aprovacao({ numero, revisao, titulo, cliente, itens, pagamento, 
           )
         })}
       </fieldset>
+      ))}
+      {detalhado ? (
+        <div className="res res-det" aria-live="polite">
+          <h3>Resumo da sua escolha</h3>
+          <div><span>Desenvolvimento do site</span><b className="num">{dinheiro(base.total)}</b></div>
+          {pontuais.length > 0 && <div><span>Serviços pontuais</span><b className="num">+ {dinheiro(valorPontuais)}</b></div>}
+          <div className="tot"><span>Total do projeto</span><b className="num">{dinheiro(c.total)}</b></div>
+          <div><span>Entrada na aprovação ({pagamento.partes[0]}%)</span><b className="num">{dinheiro(entrada)}</b></div>
+          <div><span>Saldo na entrega</span><b className="num">{dinheiro(c.total - entrada)}</b></div>
+          <div className="sep"><span>Mensalidades, à parte</span><b className="num">{c.mensal > 0 ? `${dinheiro(c.mensal)}/mês` : 'Nenhuma'}</b></div>
+          {porPedido.length > 0 && <div><span>Melhorias avulsas</span><b className="num">Sob consulta</b></div>}
+          <p>
+            {!escolhidos.length
+              ? 'Nenhum serviço complementar marcado: a aprovação cobre só o desenvolvimento do site.'
+              : mensais.length
+                ? 'As mensalidades são cobradas à parte e não entram no total do projeto.'
+                : 'Os serviços pontuais entram no total do projeto, com a mesma forma de pagamento.'}
+          </p>
+        </div>
+      ) : (
       <div className="res" aria-live="polite">
         <div><span>Investimento do projeto</span><b className="num">{dinheiro(c.total)}</b></div>
         <div><span>Entrada ({pagamento.partes[0]}%)</span><b className="num">{dinheiro(entrada)}</b></div>
@@ -112,6 +161,7 @@ export function Aprovacao({ numero, revisao, titulo, cliente, itens, pagamento, 
             : 'Nenhum serviço adicional marcado: a aprovação cobre só o desenvolvimento do site.'}
         </p>
       </div>
+      )}
       <div className="bts">
         <a className="bt wa" href={linkWhats} target="_blank" rel="noopener noreferrer">Aprovar pelo WhatsApp</a>
         <a className="bt em" href={linkEmail}>Aprovar por e-mail</a>
