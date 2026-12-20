@@ -2,7 +2,8 @@ import { calcular, data, dinheiro, rotuloPreco, sufixo, validoAte } from '@/lib/
 import type { Bloco, Orcamento } from '@/lib/orcamentos/tipos'
 import { Aprovacao } from './aprovacao'
 
-const preencher = (s: string, o: Orcamento) => s.replace(/\{cliente\}/g, o.cliente)
+const preencher = (s: string, o: Orcamento) =>
+  s.replace(/\{cliente\}/g, o.cliente).replace(/\{validade\}/g, data(validoAte(o.emitidoEm, o.validadeDias)))
 
 function Investimento({ o }: { o: Orcamento }) {
   const c = calcular(o.itens, o.pagamento, o.descontoPct)
@@ -101,6 +102,142 @@ function SecaoBloco({ b, o }: { b: Bloco; o: Orcamento }) {
           {b.fecho && <p className="fecho">{preencher(b.fecho, o)}</p>}
         </section>
       )
+    case 'pilares':
+      return (
+        <section className="s estudo pilares">
+          <p className="ey">{b.sobretitulo}</p>
+          {h2(b.titulo)}
+          <p className="lead">{preencher(b.intro, o)}</p>
+          <ol className="pl">
+            {b.itens.map((i, n) => (
+              <li key={i.t}>
+                <span className="pn">{String(n + 1).padStart(2, '0')}</span>
+                <h3>{i.t}</h3>
+                <p className="obs">{i.d}</p>
+                {i.r && <p className="dec"><span>No site</span>{i.r}</p>}
+              </li>
+            ))}
+          </ol>
+          {b.fecho && <p className="fecho">{preencher(b.fecho, o)}</p>}
+        </section>
+      )
+    case 'solucao':
+      return (
+        <section className="s solucao">
+          <p className="ey">{b.sobretitulo}</p>
+          {h2(b.titulo)}
+          <p className="lead">{preencher(b.intro, o)}</p>
+          <div className="nav-mock" aria-hidden="true">
+            {o.marcaCliente && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={o.marcaCliente.logo} alt="" width={o.marcaCliente.logoLargura} height={o.marcaCliente.logoAltura} />
+            )}
+            <span className="tabs">{b.paginas.map((p) => <span key={p.nome}>{p.nome}</span>)}</span>
+          </div>
+          <ol className="pgs">
+            {b.paginas.map((p, n) => (
+              <li key={p.nome}>
+                <span className="pn">{String(n + 1).padStart(2, '0')}</span>
+                <div className="pg-cab"><h3>{p.nome}</h3><span className="papel">{p.papel}</span></div>
+                <p>{p.texto}</p>
+                <ul className="chips">{p.conteudo.map((c) => <li key={c}>{c}</li>)}</ul>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    case 'entregaveis':
+      return (
+        <section className="s entregaveis">
+          <p className="ey">{b.sobretitulo}</p>
+          {h2(b.titulo)}
+          <p className="lead">{preencher(b.intro, o)}</p>
+          <dl className="ent">
+            {b.itens.map((i) => <div key={i.t}><dt>{i.t}</dt><dd>{i.d}</dd></div>)}
+          </dl>
+        </section>
+      )
+    case 'projetos':
+      return (
+        <section className="s projetos">
+          <p className="ey">{b.sobretitulo}</p>
+          {h2(b.titulo)}
+          <p className="lead">{preencher(b.intro, o)}</p>
+          <div className="pj">
+            {b.itens.map((i) => (
+              <a className="pj-item" key={i.url} href={i.url} target="_blank" rel="noopener noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={i.img} alt={`Página inicial do site ${i.t}`} loading="lazy" width={1280} height={720} />
+                <span className="pj-txt"><b>{i.t}</b><span>{i.d}</span><span className="ver">Ver site</span></span>
+              </a>
+            ))}
+          </div>
+          {b.mais && <p className="mais"><a href={b.mais.url} target="_blank" rel="noopener noreferrer">{b.mais.texto}</a></p>}
+        </section>
+      )
+    case 'investimentoDestaque': {
+      const c = calcular(o.itens, o.pagamento, o.descontoPct)
+      const entrada = (c.total * o.pagamento.partes[0]) / 100
+      return (
+        <section className="s inv">
+          <p className="ey">{b.sobretitulo}</p>
+          {h2(b.titulo)}
+          <div className="inv-box">
+            <div className="inv-main">
+              <span className="inv-rot">{b.rotulo}</span>
+              <b className="num inv-val">{dinheiro(c.total)}</b>
+              <p>{b.descricao}</p>
+            </div>
+            <dl className="inv-pg">
+              {o.pagamento.partes.map((pt, n) => (
+                <div key={n}><dt>{n === 0 ? `Entrada na aprovação (${pt}%)` : `Saldo na entrega (${pt}%)`}</dt><dd className="num">{dinheiro(n === 0 ? entrada : (c.total * pt) / 100)}</dd></div>
+              ))}
+              <div><dt>À vista, com {o.pagamento.descontoAVista}% de desconto</dt><dd className="num">{dinheiro(c.totalAVista)}</dd></div>
+              <div><dt>Proposta válida até</dt><dd className="num">{validade}</dd></div>
+            </dl>
+          </div>
+          <p className="porque">{preencher(b.porque, o)}</p>
+        </section>
+      )
+    }
+    case 'adicionais': {
+      const porId = new Map(o.itens.map((i) => [i.id, i]))
+      const tipo = (u: string) => (u === 'mensal' ? 'Mensal' : u === 'minimo' ? 'Por pedido' : 'Pontual')
+      const preco = (i: (typeof o.itens)[number]) =>
+        i.unidade === 'mensal'
+          ? <>{dinheiro(i.preco)}<small>/mês</small></>
+          : i.unidade === 'minimo'
+            ? <>Sob consulta<small>mínimo {dinheiro(i.preco)}</small></>
+            : <>{dinheiro(i.preco)}<small>{(i.quantidadeMaxima ?? 1) > 1 ? 'por página' : 'uma vez'}</small></>
+      return (
+        <section className="s adicionais">
+          <p className="ey">{b.sobretitulo}</p>
+          {h2(b.titulo)}
+          <p className="lead">{preencher(b.intro, o)}</p>
+          {b.grupos.map((g) => (
+            <div className="grp" key={g.titulo}>
+              <div className="grp-cab"><h3>{g.titulo}</h3><span>{g.descricao}</span></div>
+              <div className="cards">
+                {g.ids.map((id) => {
+                  const i = porId.get(id)
+                  if (!i) return null
+                  const t = tipo(i.unidade)
+                  return (
+                    <div className={`cd ad ad-${t === 'Mensal' ? 'rec' : 'pont'}`} key={id}>
+                      <span className="tag">{t}</span>
+                      <b>{i.nome}</b>
+                      <p className="num ad-preco">{preco(i)}</p>
+                      {i.descricao && <p>{i.descricao}</p>}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+          {b.regras && <p className="regras pre">{preencher(b.regras, o)}</p>}
+        </section>
+      )
+    }
     case 'texto':
       return <section className="s">{h2(b.titulo)}<p className="pre">{preencher(b.corpo, o)}</p></section>
     case 'destaques':
@@ -111,14 +248,25 @@ function SecaoBloco({ b, o }: { b: Bloco; o: Orcamento }) {
       )
     case 'etapas':
       return (
-        <section className="s">{h2(b.titulo)}
-          <ol className="steps">{b.itens.map((i) => <li key={i.t}><div><b>{i.t}</b><p>{i.d}</p></div></li>)}</ol>
+        <section className={b.sobretitulo ? 's etapas' : 's'}>
+          {b.sobretitulo && <p className="ey">{b.sobretitulo}</p>}
+          {h2(b.titulo)}
+          {b.intro && <p className="lead">{preencher(b.intro, o)}</p>}
+          <ol className="steps">
+            {b.itens.map((i) => (
+              <li key={i.t}>
+                <div><b>{i.t}</b><p>{i.d}</p>{i.r && <p className="res-etapa"><span>Resultado</span>{i.r}</p>}</div>
+              </li>
+            ))}
+          </ol>
+          {b.nota && <p className="note">{preencher(b.nota, o)}</p>}
         </section>
       )
     case 'inclusos':
     case 'materiais':
       return (
         <section className="s">{h2(b.titulo)}
+          {b.tipo === 'materiais' && b.intro && <p className="lead">{preencher(b.intro, o)}</p>}
           <ul className={b.tipo === 'materiais' ? 'ticks boxes' : 'ticks'}>{b.itens.map((i) => <li key={i}>{i}</li>)}</ul>
         </section>
       )
@@ -145,14 +293,14 @@ function SecaoBloco({ b, o }: { b: Bloco; o: Orcamento }) {
       const c = calcular(o.itens, o.pagamento, o.descontoPct)
       return (
         <section className="s">{h2(b.titulo)}
-          <div className="cards mb">
+          {b.mostrarPagamento !== false && <div className="cards mb">
             <div className="cd"><b>Forma de pagamento</b><p>{o.pagamento.nome}</p>
               {o.pagamento.partes.map((pt, n) => <p className="num" key={n}>{o.pagamento.rotulos[n]}: {dinheiro((c.total * pt) / 100)}</p>)}
             </div>
             <div className="cd"><b>À vista com {o.pagamento.descontoAVista}% de desconto</b><p className="num">{dinheiro(c.totalAVista)}</p></div>
             <div className="cd"><b>Validade da proposta</b><p>Até {validade}</p></div>
-          </div>
-          <ul className="ticks">{b.itens.map((i) => <li key={i}>{i}</li>)}</ul>
+          </div>}
+          <ul className="ticks">{b.itens.map((i) => <li key={i}>{preencher(i, o)}</li>)}</ul>
         </section>
       )
     }
@@ -173,7 +321,9 @@ function SecaoBloco({ b, o }: { b: Bloco; o: Orcamento }) {
       )
     case 'faq':
       return (
-        <section className="s faq">{h2(b.titulo)}
+        <section className="s faq">
+          {b.sobretitulo && <p className="ey">{b.sobretitulo}</p>}
+          {h2(b.titulo)}
           {b.itens.map((i) => <details key={i.t}><summary>{i.t}</summary><p>{i.d}</p></details>)}
         </section>
       )
@@ -191,7 +341,10 @@ function SecaoBloco({ b, o }: { b: Bloco; o: Orcamento }) {
             descontoPct={o.descontoPct}
             whatsapp={o.empresa.whatsapp}
             email={o.empresa.email}
+            detalhado={b.detalhado}
+            grupos={b.detalhado ? o.blocos.find((x) => x.tipo === 'adicionais')?.grupos : undefined}
           />
+          {b.garantias && <ul className="garantias">{b.garantias.map((g) => <li key={g}>{g}</li>)}</ul>}
           <div className="ct"><span>{o.empresa.telefone}</span><span>{o.empresa.email}</span><span>{o.empresa.cidade}</span></div>
         </section>
       )

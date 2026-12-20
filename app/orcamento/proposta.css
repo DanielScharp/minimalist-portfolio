@@ -187,3 +187,129 @@
   .tema-labash .cta{clip-path:polygon(0 16px,100% 0,100% 100%,0 100%)}
 }
 @media print{.tema-labash .estudo,.tema-labash .cta{clip-path:none}}
+
+/* ---------- Blocos da narrativa comercial (Labash, revisão 4) ---------- */
+.doc .lead{color:var(--dm);max-width:60ch;font-size:16.5px;margin:-6px 0 28px}
+.doc h3{margin:0;font-size:18px;line-height:1.25;letter-spacing:-.01em;font-weight:800}
+
+/* Pilares: observação -> decisão */
+.doc .pl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.doc .pl li{border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04);border-radius:var(--dr);padding:24px 22px;display:flex;flex-direction:column;gap:10px}
+.doc .pl .pn{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--da)}
+.doc .pl h3{color:#fff;font-size:20px}
+.doc .pl .obs{color:#c9c3d6;margin:0;font-size:15px}
+.doc .pl .dec{margin:auto 0 0;padding-top:14px;border-top:1px dashed rgba(255,255,255,.18);color:#fff;font-weight:600;font-size:15px}
+.doc .pl .dec span,.doc .res-etapa span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--da);margin-bottom:4px}
+
+/* Solução: as cinco páginas */
+.doc .nav-mock{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border-radius:999px;padding:12px 22px;margin-bottom:8px;box-shadow:0 1px 2px rgba(38,27,64,.06)}
+.doc .nav-mock img{height:18px;width:auto}
+.doc .nav-mock .tabs{display:flex;gap:22px;font-size:13px;font-weight:600;color:var(--dm);flex-wrap:wrap}
+.doc .nav-mock .tabs span:first-child{color:var(--di);box-shadow:inset 0 -2px 0 var(--da)}
+.doc .pgs{list-style:none;margin:0;padding:0}
+.doc .pgs li{display:grid;grid-template-columns:48px minmax(160px,220px) minmax(0,1fr);gap:4px 20px;padding:22px 0;border-bottom:1px solid var(--dl);align-items:start}
+.doc .pgs .pn{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--da);padding-top:5px}
+.doc .pgs .pg-cab h3{font-size:24px;font-weight:900;letter-spacing:-.03em}
+.doc .pgs .papel{display:block;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--dm);margin-top:2px}
+.doc .pgs p{margin:0;grid-column:3;color:var(--di)}
+.doc .pgs .chips{grid-column:3;list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.doc .pgs .chips li{display:inline-block;padding:4px 12px;border-radius:999px;background:#fff;font-size:12.5px;font-weight:600;color:var(--di);border:0}
+.doc .pgs .pg-cab{grid-column:2;grid-row:1/span 2}
+.doc .pgs .pn{grid-row:1/span 2}
+
+/* Etapas com resultado */
+.doc .res-etapa{margin:8px 0 0!important;color:var(--di)!important;font-weight:600;font-size:14px}
+.doc .etapas .steps{gap:18px}
+
+/* Entregáveis */
+.doc .ent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin:0}
+.doc .ent>div{padding:16px 0 16px 26px;border-top:1px solid var(--dl);position:relative}
+.doc .ent>div::before{content:"";position:absolute;left:2px;top:22px;width:12px;height:7px;border-left:2px solid var(--da);border-bottom:2px solid var(--da);transform:rotate(-45deg)}
+.doc .ent dt{font-weight:800}
+.doc .ent dd{margin:2px 0 0;color:var(--dm);font-size:14.5px}
+
+/* Projetos selecionados */
+.doc .pj{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.doc .pj-item{display:flex;flex-direction:column;background:#fff;border-radius:var(--dr);overflow:hidden;color:inherit;text-decoration:none;box-shadow:0 1px 2px rgba(38,27,64,.05)}
+.doc .pj-item:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:center}
+.doc .pj-item:first-child .pj-txt{padding:24px 26px}
+.doc .pj-item:first-child .pj-txt b{font-size:22px;letter-spacing:-.02em}
+.doc .pj-item img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:top}
+.doc .pj-txt{display:flex;flex-direction:column;gap:2px;padding:16px 18px 18px}
+.doc .pj-txt b{font-weight:800;font-size:16.5px}
+.doc .pj-txt span{color:var(--dm);font-size:14px}
+.doc .pj-txt .ver{color:var(--di);font-weight:700;margin-top:6px;text-decoration:underline;text-decoration-color:var(--da);text-decoration-thickness:2px;text-underline-offset:4px}
+.doc .pj-item:hover .ver{text-decoration-thickness:3px}
+.doc .pj-item:focus-visible{outline:3px solid var(--da);outline-offset:3px}
+.doc .mais{margin:18px 0 0;font-size:14px}
+.doc .mais a{color:var(--dm);text-underline-offset:3px}
+
+/* Investimento em destaque */
+.doc .inv-box{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);background:#fff;border-radius:var(--dr);overflow:hidden;box-shadow:0 1px 2px rgba(38,27,64,.05)}
+.doc .inv-main{padding:30px 30px 28px;border-right:1px solid var(--dl)}
+.doc .inv-rot{display:block;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--dm)}
+.doc .inv-val{display:block;font-size:clamp(40px,6vw,58px);font-weight:900;letter-spacing:-.035em;line-height:1.05;margin:10px 0 14px;color:var(--di)}
+.doc .inv-main p{color:var(--dm);margin:0;font-size:15px}
+.doc .inv-pg{margin:0;padding:18px 26px;display:flex;flex-direction:column;justify-content:center}
+.doc .inv-pg>div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--dl);font-size:14.5px}
+.doc .inv-pg>div:last-child{border-bottom:0}
+.doc .inv-pg dt{color:var(--dm)}
+.doc .inv-pg dd{margin:0;font-weight:800;color:var(--di)}
+.doc .porque{margin:22px 0 0;max-width:62ch;font-size:17px;font-weight:600;color:var(--di);line-height:1.5}
+
+/* Serviços complementares por categoria */
+.doc .grp{margin-top:28px}
+.doc .grp:first-of-type{margin-top:0}
+.doc .grp-cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1.5px solid var(--di)}
+.doc .grp-cab span{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--dm)}
+.doc .adicionais .cards{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.doc .ad{display:flex;flex-direction:column;gap:4px}
+.doc .ad .tag{align-self:flex-start;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-bottom:6px}
+.doc .ad-pont .tag{background:#fdf0d5;color:#6b4300}
+.doc .ad-rec .tag{background:#ebe7f3;color:var(--di)}
+.doc .ad .ad-preco{font-size:21px;font-weight:800;color:var(--di);margin:2px 0 6px;white-space:normal}
+.doc .ad .ad-preco small{display:block;font-size:12.5px;font-weight:600;color:var(--dm)}
+.doc .ad-rec{background:#fbfaf7}
+.doc .regras{margin:22px 0 0;padding:16px 18px;background:#fff;border-left:3px solid var(--da);border-radius:0 var(--dr) var(--dr) 0;font-size:14px;color:var(--dm);white-space:pre-line}
+
+/* Aprovação detalhada */
+.doc .apv fieldset.mais{margin-top:12px}
+.doc .apv.det{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.doc .apv.det>fieldset{grid-column:1}
+.doc .apv .res-det{grid-column:2;grid-row:1/span 3;align-self:start;position:sticky;top:16px}
+.doc .res-det h3{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#c9c3d6;margin-bottom:10px}
+.doc .res-det div{font-size:14.5px}
+.doc .apv .res.res-det div:first-child b{font-size:inherit}
+.doc .res-det .tot{border-top:1px solid rgba(255,255,255,.18);margin-top:6px;padding-top:10px!important;font-weight:800}
+.doc .res-det .tot b{font-size:22px!important;color:var(--da)!important}
+.doc .res-det .sep{border-top:1px solid rgba(255,255,255,.18);margin-top:6px;padding-top:10px!important}
+.doc .garantias{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px;color:#c9c3d6}
+.doc .garantias li{padding-left:20px;position:relative}
+.doc .garantias li::before{content:"";position:absolute;left:2px;top:5px;width:10px;height:6px;border-left:2px solid var(--da);border-bottom:2px solid var(--da);transform:rotate(-45deg)}
+
+@media (max-width:860px){
+  .doc .pl,.doc .ent{grid-template-columns:1fr}
+  .doc .pj{grid-template-columns:1fr}
+  .doc .pj-item:first-child{grid-column:auto;display:flex}
+  .doc .pj-item:first-child .pj-txt{padding:16px 18px 18px}
+  .doc .pj-item:first-child .pj-txt b{font-size:16.5px}
+  .doc .inv-box{grid-template-columns:1fr}
+  .doc .inv-main{border-right:0;border-bottom:1px solid var(--dl)}
+  .doc .apv.det{grid-template-columns:1fr}
+  .doc .apv .res-det{grid-column:auto;grid-row:auto;position:static}
+}
+@media (max-width:600px){
+  .doc .nav-mock{border-radius:14px;flex-direction:column;align-items:flex-start;gap:10px;padding:14px 16px}
+  .doc .nav-mock .tabs{gap:6px 14px}
+  .doc .pgs li{grid-template-columns:36px minmax(0,1fr)}
+  .doc .pgs .pn{grid-row:auto}
+  .doc .pgs .pg-cab{grid-column:2;grid-row:auto}
+  .doc .pgs p,.doc .pgs .chips{grid-column:2}
+  .doc .pgs .pg-cab h3{font-size:21px}
+  .doc .inv-main{padding:22px 18px}
+  .doc .inv-pg{padding:8px 18px}
+  .doc .porque{font-size:16px}
+  .doc .pl li{padding:20px 18px}
+}
+.tema-labash .res-etapa span,.tema-labash .pgs .pn{color:#8a5a00}
+.tema-labash .estudo:not(.pilares) .lead{margin-top:0}
