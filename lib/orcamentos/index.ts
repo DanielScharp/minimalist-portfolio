@@ -6,6 +6,7 @@ import { APROVACAO, EMPRESA, blocosPropostaDeSite } from './padrao'
 import type { Item } from './regras'
 import { LABASH_V2 } from './labash-v2'
 import { LABASH_V5 } from './labash-v5'
+import { LABASH_V6 } from './labash-v6'
 import type { Bloco, Orcamento } from './tipos'
 
 // Labash: montado no protótipo (2026-0044, revisão 2, emitida em 18/12/2026) e trazido para cá pelo "Copiar para gerar PDF".
@@ -129,6 +130,8 @@ const ORCAMENTOS: Record<string, Orcamento> = {
   '7exeuz56ByGFJ_38iguTgw': LABASH_V2,
   // Versão 5: ajustes de Daniel sobre a versão 4 (número 2026-01, sem revisão visível).
   BNYzDOl446qtWRrrCFpL2w: LABASH_V5,
+  // Versão 6: a versão 5 com a logo nova da Labash.
+  QOpgOfafkCAr1LD8mCJb_w: LABASH_V6,
 }
 
 const FORMATO_ID = /^[A-Za-z0-9_-]{22}$/
