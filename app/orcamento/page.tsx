@@ -9,11 +9,12 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], weight: ['400', '500', '
 const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800', '900'], variable: '--font-inter' })
 const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-mono' })
 
-// Página privada: só quem tem o link com o id abre. Nada de indexação, e o id não vaza em links externos.
+// Página privada: só quem tem o link com o id abre. Nada de indexação, e o id não vaza em links externos
+// ('same-origin' só manda o endereço para o próprio site, como nos envios da central de métricas).
 export const metadata: Metadata = {
   title: { absolute: 'Proposta comercial | Daniel Scharp' },
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
-  referrer: 'no-referrer',
+  referrer: 'same-origin',
 }
 
 export default async function OrcamentoPage({
@@ -25,8 +26,9 @@ export default async function OrcamentoPage({
   const orcamento = buscarOrcamento(typeof id === 'string' ? id : undefined)
   if (!orcamento) notFound()
 
+  // data-analytics-view separa cada orçamento na central de métricas (/painel).
   return (
-    <main className={`orc-page${orcamento.marcaCliente ? ` orc-${orcamento.marcaCliente.tema}` : ''} ${jakarta.variable} ${inter.variable} ${mono.variable}`}>
+    <main data-analytics-view={id} className={`orc-page${orcamento.marcaCliente ? ` orc-${orcamento.marcaCliente.tema}` : ''} ${jakarta.variable} ${inter.variable} ${mono.variable}`}>
       <Proposta o={orcamento} />
     </main>
   )

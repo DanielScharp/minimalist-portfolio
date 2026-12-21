@@ -77,6 +77,7 @@ export const LABASH_V5: Orcamento = {
   numero: '2026-01',
   revisao: 5,
   ocultarRevisao: true,
+  rotuloPainel: 'Orçamento 2026-01 · Labash (versão 5)',
   emitidoEm: '2026-12-21T12:00:00-03:00',
   itens: ITENS,
   rodape: 'Daniel Scharp · Desenvolvimento Web · Orçamento 2026',

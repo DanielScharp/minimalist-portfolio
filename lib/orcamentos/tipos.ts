@@ -69,4 +69,6 @@ export type Orcamento = {
   ocultarRevisao?: boolean
   /** Substitui o texto do rodapé (razão social, documento e número). */
   rodape?: string
+  /** Nome mostrado na central de métricas (/painel). */
+  rotuloPainel?: string
 }

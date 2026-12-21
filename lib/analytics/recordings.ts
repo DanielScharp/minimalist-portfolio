@@ -1,5 +1,6 @@
 import { gunzipSync } from 'node:zlib'
 import { getDb } from './db'
+import { rotuloPagina } from './queries'
 
 /** Quantos dias as gravações ficam guardadas (padrão: 30). */
 export const RETENTION_DAYS = Math.max(1, Number(process.env.ANALYTICS_RECORDING_DAYS) || 30)
@@ -93,6 +94,13 @@ export async function deleteRecordings(sessionIds: string[]) {
   await db.query('DELETE FROM analytics_recordings WHERE session_id IN (?)', [sessionIds])
 }
 
+/** Páginas da sessão chegam como "caminho\taba"; vira o nome mostrado no painel. */
+function nomePagina(entrada: string) {
+  const [path, view] = entrada.split('\t')
+  if (!view) return path
+  return rotuloPagina(path, view) ?? `Home · ${view}`
+}
+
 /** Lista as gravações do período, com páginas, cliques e origem vindos das métricas da mesma sessão. */
 export async function listRecordings(site: string, days: number) {
   const db = await getDb()
@@ -103,7 +111,7 @@ export async function listRecordings(site: string, days: number) {
      FROM analytics_recordings r
      LEFT JOIN (
        SELECT session_id,
-              GROUP_CONCAT(DISTINCT IF(path = '/' AND view IS NOT NULL, CONCAT('Home · ', view), path)
+              GROUP_CONCAT(DISTINCT IF(view IS NOT NULL AND path IN ('/', '/orcamento'), CONCAT(path, '\\t', view), path)
                            ORDER BY created_at SEPARATOR '\\n') AS pages,
               COUNT(*) AS views,
               MAX(referrer_host) AS referrer
@@ -127,7 +135,7 @@ export async function listRecordings(site: string, days: number) {
     device: String(r.device),
     viewport: `${r.viewport_w}×${r.viewport_h}`,
     entryPath: String(r.entry_path),
-    pages: r.pages ? String(r.pages).split('\n') : [],
+    pages: r.pages ? String(r.pages).split('\n').map(nomePagina) : [],
     clicks: Number(r.clicks),
     referrer: r.referrer ? String(r.referrer) : null,
     durationMs: Number(r.duration_ms),
