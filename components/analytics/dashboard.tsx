@@ -226,7 +226,7 @@ export function AnalyticsDashboard() {
               <Table
                 head={['Página', 'Visualizações', 'Tempo médio', 'Rolagem']}
                 rows={data.pages.map((p) => [
-                  pageLabel(p.path, p.view),
+                  pageLabel(p.path, p.view, p.label),
                   formatNumber(p.views),
                   formatDuration(p.avgDurationMs),
                   `${Math.round(p.avgScroll)}%`,
@@ -236,7 +236,7 @@ export function AnalyticsDashboard() {
             <Panel title="Elementos mais clicados">
               <Table
                 head={['Elemento', 'Onde', 'Cliques']}
-                rows={data.targets.map((t) => [t.target, pageLabel(t.path, t.view), formatNumber(t.clicks)])}
+                rows={data.targets.map((t) => [t.target, pageLabel(t.path, t.view, t.label), formatNumber(t.clicks)])}
               />
             </Panel>
             <Panel title="Dispositivos">

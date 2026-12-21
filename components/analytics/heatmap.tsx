@@ -128,7 +128,7 @@ export function ClickHeatmap({
             {pages.length === 0 && <option value={0}>Home · sobre</option>}
             {pages.map((p, i) => (
               <option key={`${p.path}|${p.view}`} value={i}>
-                {pageLabel(p.path, p.view)}
+                {pageLabel(p.path, p.view, p.label)}
               </option>
             ))}
           </select>

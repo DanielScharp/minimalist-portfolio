@@ -1,4 +1,15 @@
+import { rotuloOrcamento } from '@/lib/orcamentos'
 import { getDb } from './db'
+
+/**
+ * Nome legível de uma página para o painel. Os orçamentos (/orcamento) chegam
+ * só com o id na aba (view); o nome vem do próprio orçamento, no servidor,
+ * para os ids não irem parar no código público do painel.
+ */
+export function rotuloPagina(path: string, view: string | null) {
+  if (path === '/orcamento' && view) return rotuloOrcamento(view) ?? 'Orçamento (id desconhecido)'
+  return null
+}
 
 // Datas ficam em UTC no banco; os agrupamentos por dia usam o horário de Brasília (UTC-3).
 const LOCAL_DAY = 'DATE(DATE_SUB(created_at, INTERVAL 3 HOUR))'
@@ -89,6 +100,7 @@ export async function getSummary(site: string, days: number) {
     pages: pages.map((r) => ({
       path: String(r.path),
       view: r.view ? String(r.view) : null,
+      label: rotuloPagina(String(r.path), r.view ? String(r.view) : null),
       views: num(r.views),
       avgDurationMs: num(r.avg_duration),
       avgScroll: num(r.avg_scroll),
@@ -99,6 +111,7 @@ export async function getSummary(site: string, days: number) {
       target: String(r.target),
       path: String(r.path),
       view: r.view ? String(r.view) : null,
+      label: rotuloPagina(String(r.path), r.view ? String(r.view) : null),
       clicks: num(r.clicks),
     })),
   }

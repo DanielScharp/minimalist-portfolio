@@ -140,3 +140,10 @@ export function buscarOrcamento(id: string | undefined): Orcamento | null {
   if (!id || !FORMATO_ID.test(id) || !Object.hasOwn(ORCAMENTOS, id)) return null
   return ORCAMENTOS[id]
 }
+
+/** Nome do orçamento na central de métricas (/painel), que guarda só o id. */
+export function rotuloOrcamento(id: string): string | null {
+  const o = buscarOrcamento(id)
+  if (!o) return null
+  return o.rotuloPainel ?? `${o.numero} · revisão ${o.revisao} · ${o.cliente}`
+}
