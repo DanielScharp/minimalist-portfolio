@@ -7,6 +7,8 @@ import { LogOut, RefreshCw } from 'lucide-react'
 import type { Access } from '@/lib/analytics/auth'
 import type { AnalyticsSummary } from '@/lib/analytics/queries'
 import { ClientsManager } from './clients'
+import { ContactsPanel } from './contacts'
+import { Delta } from './delta'
 import { formatDuration, formatNumber, pageLabel } from './format'
 import { ClickHeatmap } from './heatmap'
 import { SessionRecordings } from './recordings'
@@ -22,13 +24,19 @@ const IGNORE_KEY = 'analytics:ignore'
 const DEVICE_LABELS: Record<string, string> = { desktop: 'Desktop', tablet: 'Tablet', mobile: 'Celular' }
 const SITE_KEY = 'analytics:site'
 export const MAIN_SITE = 'portfolio'
+export const DEMO_SITE = 'demo'
 
 export type SiteOption = { id: string; name: string; host: string; origin: string; views?: number; managed?: boolean }
 
 export const installSnippet = () => `<script src="${window.location.origin}/t.js" async></script>`
 
-export function AnalyticsDashboard({ access }: { access: Access }) {
+/** Quem vê o painel: com login (administrador ou cliente) ou a demonstração pública. */
+type Viewer = Access | { role: 'demo'; site: string }
+
+export function AnalyticsDashboard({ access }: { access: Viewer }) {
   const isAdmin = access.role === 'admin'
+  const isDemo = access.role === 'demo'
+  const api = isDemo ? '/api/demo' : '/api/analytics'
   const router = useRouter()
   const [days, setDays] = useState(30)
   const [sites, setSites] = useState<SiteOption[]>([])
@@ -49,14 +57,14 @@ export function AnalyticsDashboard({ access }: { access: Access }) {
 
   const loadSites = useCallback(async () => {
     try {
-      const response = await fetch('/api/analytics/sites', { cache: 'no-store' })
+      const response = await fetch(`${api}/sites`, { cache: 'no-store' })
       if (!response.ok) return
       const list: SiteOption[] = (await response.json()).sites ?? []
       setSites(list)
       // O site salvo pode ter sido removido da central.
       if (isAdmin) setSite((id) => (list.some((s) => s.id === id) ? id : MAIN_SITE))
     } catch {}
-  }, [isAdmin])
+  }, [api, isAdmin])
 
   // Lista de sites da central e o último site escolhido (o cliente só tem o dele).
   useEffect(() => {
@@ -84,7 +92,7 @@ export function AnalyticsDashboard({ access }: { access: Access }) {
     setLoading(true)
     setError(null)
     try {
-      const response = await fetch(`/api/analytics/summary?site=${site}&days=${days}`, { cache: 'no-store' })
+      const response = await fetch(`${api}/summary?site=${site}&days=${days}`, { cache: 'no-store' })
       const json = await response.json()
       if (response.status === 401) return router.refresh()
       if (!response.ok) throw new Error(json.message || 'Erro ao carregar as métricas.')
@@ -94,7 +102,7 @@ export function AnalyticsDashboard({ access }: { access: Access }) {
     } finally {
       setLoading(false)
     }
-  }, [days, site, router])
+  }, [api, days, site, router])
 
   useEffect(() => {
     load()
@@ -115,7 +123,7 @@ export function AnalyticsDashboard({ access }: { access: Access }) {
             {!isAdmin && current ? `Métricas de ${current.name}` : 'Painel de métricas'}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Cliques, rolagem e tempo na página, sem dados pessoais e sem bots.
+            Contatos, cliques, rolagem e tempo na página, sem dados pessoais e sem bots.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -171,11 +179,28 @@ export function AnalyticsDashboard({ access }: { access: Access }) {
               </IconButton>
             </>
           )}
-          <IconButton label="Sair" onClick={logout}>
-            <LogOut className="h-4 w-4" />
-          </IconButton>
+          {!isDemo && (
+            <IconButton label="Sair" onClick={logout}>
+              <LogOut className="h-4 w-4" />
+            </IconButton>
+          )}
         </div>
       </header>
+
+      {isDemo && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 text-sm text-foreground">
+          <p>
+            <strong className="font-semibold">Demonstração com dados fictícios.</strong> A Padaria Aurora não existe; no seu
+            painel aparecem os números reais do seu site.
+          </p>
+          <a
+            href="/?section=contato"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
+          >
+            Quero no meu site
+          </a>
+        </div>
+      )}
 
       {tab === 'clients' && <ClientsManager sites={sites} onSitesChange={loadSites} />}
 
@@ -185,12 +210,24 @@ export function AnalyticsDashboard({ access }: { access: Access }) {
 
       {tab === 'metrics' && data && (
         <>
+          <ContactsPanel data={data} />
+
           <section className="grid grid-cols-2 gap-3 md:grid-cols-5">
-            <StatTile label="Visualizações" value={formatNumber(data.totals.pageviews)} />
-            <StatTile label="Sessões" value={formatNumber(data.totals.sessions)} />
-            <StatTile label="Tempo médio" value={formatDuration(data.totals.avgDurationMs)} />
-            <StatTile label="Rolagem média" value={`${Math.round(data.totals.avgScroll)}%`} />
-            <StatTile label="Cliques" value={formatNumber(data.totals.clicks)} />
+            <StatTile label="Visualizações" value={formatNumber(data.totals.pageviews)}>
+              <Delta current={data.totals.pageviews} previous={data.previous?.pageviews} />
+            </StatTile>
+            <StatTile label="Sessões" value={formatNumber(data.totals.sessions)}>
+              <Delta current={data.totals.sessions} previous={data.previous?.sessions} />
+            </StatTile>
+            <StatTile label="Tempo médio" value={formatDuration(data.totals.avgDurationMs)}>
+              <Delta current={data.totals.avgDurationMs} previous={data.previous?.avgDurationMs} format={formatDuration} />
+            </StatTile>
+            <StatTile label="Rolagem média" value={formatPercent(data.totals.avgScroll)}>
+              <Delta current={data.totals.avgScroll} previous={data.previous?.avgScroll} unit="points" format={formatPercent} />
+            </StatTile>
+            <StatTile label="Cliques" value={formatNumber(data.totals.clicks)}>
+              <Delta current={data.totals.clicks} previous={data.previous?.clicks} />
+            </StatTile>
           </section>
 
           <section className="grid gap-4 lg:grid-cols-3">
@@ -258,9 +295,9 @@ export function AnalyticsDashboard({ access }: { access: Access }) {
             </Panel>
           </section>
 
-          <ClickHeatmap pages={data.pages} days={days} site={site} origin={siteOrigin} />
+          <ClickHeatmap pages={data.pages} days={days} site={site} origin={siteOrigin} api={api} />
 
-          <SessionRecordings days={days} site={site} canDelete={isAdmin} />
+          <SessionRecordings days={days} site={site} canDelete={isAdmin} api={api} />
 
           <section className="grid gap-4 lg:grid-cols-2">
             <Panel title="Páginas e abas">
@@ -376,11 +413,14 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
   )
 }
 
-function StatTile({ label, value }: { label: string; value: string }) {
+const formatPercent = (value: number) => `${Math.round(value)}%`
+
+function StatTile({ label, value, children }: { label: string; value: string; children?: React.ReactNode }) {
   return (
     <div className="rounded-xl border border-border bg-card p-4">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-1 text-2xl font-semibold text-foreground tabular-nums">{value}</p>
+      {children}
     </div>
   )
 }
@@ -392,7 +432,7 @@ export function Panel({ title, className = '', actions, children }: {
   children: React.ReactNode
 }) {
   return (
-    <section className={`rounded-xl border border-border bg-card p-4 md:p-5 ${className}`}>
+    <section className={`min-w-0 rounded-xl border border-border bg-card p-4 md:p-5 ${className}`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-foreground">{title}</h2>
         {actions}

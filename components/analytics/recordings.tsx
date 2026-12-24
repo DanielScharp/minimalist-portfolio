@@ -13,7 +13,17 @@ function formatBytes(bytes: number) {
   return bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
 }
 
-export function SessionRecordings({ days, site, canDelete }: { days: number; site: string; canDelete: boolean }) {
+export function SessionRecordings({
+  days,
+  site,
+  canDelete,
+  api,
+}: {
+  days: number
+  site: string
+  canDelete: boolean
+  api: string
+}) {
   const [recordings, setRecordings] = useState<RecordingSummary[]>([])
   const [retentionDays, setRetentionDays] = useState(30)
   const [loading, setLoading] = useState(true)
@@ -22,7 +32,7 @@ export function SessionRecordings({ days, site, canDelete }: { days: number; sit
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const response = await fetch(`/api/analytics/recordings?site=${site}&days=${days}`, { cache: 'no-store' })
+      const response = await fetch(`${api}/recordings?site=${site}&days=${days}`, { cache: 'no-store' })
       const json = await response.json()
       setRecordings(json.recordings ?? [])
       if (json.retentionDays) setRetentionDays(json.retentionDays)
@@ -31,7 +41,7 @@ export function SessionRecordings({ days, site, canDelete }: { days: number; sit
     } finally {
       setLoading(false)
     }
-  }, [days, site])
+  }, [api, days, site])
 
   useEffect(() => {
     load()
@@ -100,16 +110,18 @@ export function SessionRecordings({ days, site, canDelete }: { days: number; sit
         </div>
       )}
 
-      {playing && <ReplayModal recording={playing} onClose={() => setPlaying(null)} onDelete={canDelete ? remove : undefined} />}
+      {playing && <ReplayModal api={api} recording={playing} onClose={() => setPlaying(null)} onDelete={canDelete ? remove : undefined} />}
     </Panel>
   )
 }
 
 function ReplayModal({
+  api,
   recording,
   onClose,
   onDelete,
 }: {
+  api: string
   recording: RecordingSummary
   onClose: () => void
   onDelete?: (sessionId: string) => void
@@ -131,7 +143,7 @@ function ReplayModal({
     ;(async () => {
       try {
         const [response, { default: Player }] = await Promise.all([
-          fetch(`/api/analytics/recordings/${recording.sessionId}`, { cache: 'no-store' }),
+          fetch(`${api}/recordings/${recording.sessionId}`, { cache: 'no-store' }),
           import('rrweb-player'),
         ])
         const { events } = await response.json()
@@ -157,7 +169,7 @@ function ReplayModal({
       ;(player as { $destroy?: () => void } | null)?.$destroy?.()
       containerRef.current?.replaceChildren()
     }
-  }, [recording.sessionId])
+  }, [api, recording.sessionId])
 
   return (
     <div

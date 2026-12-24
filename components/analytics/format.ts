@@ -23,6 +23,11 @@ export function pageUrl(path: string, view: string | null) {
   return path
 }
 
+/** Páginas fictícias da demonstração, em public/painel/demo. */
+export function demoPageUrl(path: string) {
+  return `/painel/demo/${path === '/' ? 'inicio' : path.slice(1)}.html`
+}
+
 /** Data do banco (UTC) no horário de Brasília. */
 export function formatDateTime(utc: string) {
   const date = new Date(`${utc.replace(' ', 'T')}Z`)

@@ -83,6 +83,13 @@ export function ClientsManager({ sites, onSitesChange }: { sites: SiteOption[]; 
         onCreate={(body) => run(() => request('/api/analytics/clients', 'POST', body))}
       />
 
+      <Panel title="Demonstração para vendas" actions={<CopyButton label="Copiar link" text={`${window.location.origin}/painel/demo`} />}>
+        <p className="text-xs text-muted-foreground">
+          Painel completo com dados fictícios, aberto sem login, para mostrar numa reunião ou incluir numa proposta:{' '}
+          <a href="/painel/demo" target="_blank" className="text-accent underline">/painel/demo</a>
+        </p>
+      </Panel>
+
       <Panel title="Acessos">
         {clients === null ? (
           !error && <Loader2 className="mx-auto my-8 h-5 w-5 animate-spin text-muted-foreground" />

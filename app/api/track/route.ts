@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
+import { CONTACT_KINDS } from '@/lib/analytics/contacts'
 import { isBot } from '@/lib/analytics/bot'
 import { getDb, isDatabaseConfigured } from '@/lib/analytics/db'
 import { clientKey, rateLimit } from '@/lib/analytics/rate-limit'
@@ -32,6 +33,7 @@ const payloadSchema = z.object({
     )
     .max(50)
     .default([]),
+  contacts: z.array(z.enum(CONTACT_KINDS)).max(CONTACT_KINDS.length).default([]),
 })
 
 const reply = (status: number, origin: string | null = null) =>
@@ -92,6 +94,15 @@ export async function POST(request: Request) {
         `INSERT INTO analytics_clicks (pageview_id, site, path, view, device, x_center, y, target, created_at)
          VALUES ${rows.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())').join(', ')}`,
         rows.flat(),
+      )
+    }
+
+    if (data.contacts.length > 0) {
+      // Repetir o mesmo canal na mesma visualização não gera outro registro.
+      await db.query(
+        `INSERT IGNORE INTO analytics_contacts (pageview_id, kind, site, session_id, path, view, created_at)
+         VALUES ${data.contacts.map(() => '(?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())').join(', ')}`,
+        data.contacts.flatMap((kind) => [data.pv, kind, site.id, data.sid, data.path, view]),
       )
     }
   } catch (error) {

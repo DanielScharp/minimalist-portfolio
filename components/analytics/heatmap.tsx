@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AnalyticsSummary } from '@/lib/analytics/queries'
-import { Panel } from './dashboard'
-import { pageLabel, pageUrl } from './format'
+import { DEMO_SITE, MAIN_SITE, Panel } from './dashboard'
+import { demoPageUrl, pageLabel, pageUrl } from './format'
 
 type Device = 'desktop' | 'tablet' | 'mobile'
 type Mode = 'clicks' | 'scroll'
@@ -20,12 +20,15 @@ export function ClickHeatmap({
   days,
   site,
   origin,
+  api,
 }: {
   pages: AnalyticsSummary['pages']
   days: number
   site: string
   /** Endereço do site (vazio = o próprio portfólio, mesma origem do painel). */
   origin: string
+  /** Base das rotas de dados (a demonstração usa outra). */
+  api: string
 }) {
   const [selected, setSelected] = useState(0)
   const [device, setDevice] = useState<Device>('desktop')
@@ -40,7 +43,7 @@ export function ClickHeatmap({
   const frameRef = useRef<HTMLIFrameElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  const page = pages[selected] ?? { path: '/', view: origin ? null : 'sobre' }
+  const page = pages[selected] ?? { path: '/', view: site === MAIN_SITE ? 'sobre' : null }
   const width = FRAME_WIDTH[device]
 
   useEffect(() => {
@@ -52,7 +55,7 @@ export function ClickHeatmap({
     const params = new URLSearchParams({ site, path: page.path, device, days: String(days) })
     if (page.view) params.set('view', page.view)
     let cancelled = false
-    fetch(`/api/analytics/heatmap?${params}`, { cache: 'no-store' })
+    fetch(`${api}/heatmap?${params}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : { points: [], reach: [] }))
       .then((json) => {
         if (cancelled) return
@@ -68,7 +71,7 @@ export function ClickHeatmap({
     return () => {
       cancelled = true
     }
-  }, [site, page.path, page.view, device, days])
+  }, [api, site, page.path, page.view, device, days])
 
   // Ajusta a escala para a página caber na largura do painel.
   useEffect(() => {
@@ -125,7 +128,7 @@ export function ClickHeatmap({
             className="max-w-[14rem] cursor-pointer rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-foreground"
             aria-label="Página"
           >
-            {pages.length === 0 && <option value={0}>{origin ? 'Home' : 'Home · sobre'}</option>}
+            {pages.length === 0 && <option value={0}>{site === MAIN_SITE ? 'Home · sobre' : 'Home'}</option>}
             {pages.map((p, i) => (
               <option key={`${p.path}|${p.view}`} value={i}>
                 {pageLabel(p.path, p.view, p.label)}
@@ -159,7 +162,7 @@ export function ClickHeatmap({
             <iframe
               key={`${site}|${page.path}|${page.view}|${device}`}
               ref={frameRef}
-              src={`${origin}${pageUrl(page.path, page.view)}`}
+              src={site === DEMO_SITE ? demoPageUrl(page.path) : `${origin}${pageUrl(page.path, page.view)}`}
               title="Pré-visualização da página"
               onLoad={measureFrame}
               scrolling="no"

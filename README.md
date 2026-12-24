@@ -174,9 +174,12 @@ O site é também uma **central de métricas** para outros sites: cliques, rolag
 - O site é identificado pelo domínio de origem. Só aceitam eventos os domínios dos projetos do portfólio (`liveUrl` em `lib/portfolio-data.ts`), os de `ANALYTICS_SITES` e os cadastrados na aba *Clientes* do painel.
 - `data-record="false"` no script desliga a gravação de sessão nesse site.
 - `data-analytics-view="nome"` num elemento faz cada aba (sem mudar a URL) contar como uma visualização.
+- Contatos (cliques em WhatsApp, telefone e e-mail, e envio de formulários) são reconhecidos sozinhos. `data-contact="whatsapp|phone|email|form"` marca um elemento que a detecção não pega; `data-contact="off"` faz não contar.
 - `?analytics=ignore` na URL de um site faz o navegador não ser contado nele; `?analytics=track` volta a contar.
 
 **Acesso de clientes:** na aba *Clientes* do `/painel`, o administrador cadastra o site (em qualquer domínio) e gera um acesso com e-mail e senha. O cliente entra no mesmo `/painel` e vê somente o site dele, sem poder apagar nada. O site permitido vem do banco a cada requisição, então pausar, trocar a senha ou remover o acesso vale na hora. As senhas são guardadas com hash (scrypt).
+
+**Demonstração:** `/painel/demo` mostra o painel com dados fictícios, sem login. As visitas são simuladas em `lib/analytics/demo/`, e as páginas do site fictício ficam em `public/painel/demo/`; se elas mudarem, rode `scripts/build-demo.mjs`.
 
 **Variáveis de ambiente:**
 
