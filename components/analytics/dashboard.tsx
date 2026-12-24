@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { LogOut, RefreshCw } from 'lucide-react'
+import type { Access } from '@/lib/analytics/auth'
 import type { AnalyticsSummary } from '@/lib/analytics/queries'
+import { ClientsManager } from './clients'
 import { formatDuration, formatNumber, pageLabel } from './format'
 import { ClickHeatmap } from './heatmap'
 import { SessionRecordings } from './recordings'
@@ -19,15 +21,19 @@ const PERIODS = [
 const IGNORE_KEY = 'analytics:ignore'
 const DEVICE_LABELS: Record<string, string> = { desktop: 'Desktop', tablet: 'Tablet', mobile: 'Celular' }
 const SITE_KEY = 'analytics:site'
-const MAIN_SITE = 'portfolio'
+export const MAIN_SITE = 'portfolio'
 
-type SiteOption = { id: string; name: string; host: string; origin: string; views: number }
+export type SiteOption = { id: string; name: string; host: string; origin: string; views?: number; managed?: boolean }
 
-export function AnalyticsDashboard() {
+export const installSnippet = () => `<script src="${window.location.origin}/t.js" async></script>`
+
+export function AnalyticsDashboard({ access }: { access: Access }) {
+  const isAdmin = access.role === 'admin'
   const router = useRouter()
   const [days, setDays] = useState(30)
   const [sites, setSites] = useState<SiteOption[]>([])
-  const [site, setSite] = useState(MAIN_SITE)
+  const [site, setSite] = useState(isAdmin ? MAIN_SITE : access.site)
+  const [tab, setTab] = useState<'metrics' | 'clients'>('metrics')
   const [data, setData] = useState<AnalyticsSummary | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -35,20 +41,29 @@ export function AnalyticsDashboard() {
 
   // As visitas do próprio dono, neste navegador, não entram nas métricas.
   useEffect(() => {
+    if (!isAdmin) return
     const stored = localStorage.getItem(IGNORE_KEY)
     if (stored === null) localStorage.setItem(IGNORE_KEY, '1')
     setIgnoreSelf(stored !== '0')
-  }, [])
+  }, [isAdmin])
 
-  // Lista de sites da central e o último site escolhido.
+  const loadSites = useCallback(async () => {
+    try {
+      const response = await fetch('/api/analytics/sites', { cache: 'no-store' })
+      if (!response.ok) return
+      const list: SiteOption[] = (await response.json()).sites ?? []
+      setSites(list)
+      // O site salvo pode ter sido removido da central.
+      if (isAdmin) setSite((id) => (list.some((s) => s.id === id) ? id : MAIN_SITE))
+    } catch {}
+  }, [isAdmin])
+
+  // Lista de sites da central e o último site escolhido (o cliente só tem o dele).
   useEffect(() => {
-    const saved = localStorage.getItem(SITE_KEY)
+    const saved = isAdmin && localStorage.getItem(SITE_KEY)
     if (saved) setSite(saved)
-    fetch('/api/analytics/sites', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : { sites: [] }))
-      .then((json) => setSites(json.sites ?? []))
-      .catch(() => {})
-  }, [])
+    loadSites()
+  }, [isAdmin, loadSites])
 
   const chooseSite = (id: string) => {
     setSite(id)
@@ -96,53 +111,79 @@ export function AnalyticsDashboard() {
     <div className="mx-auto max-w-7xl space-y-4 md:space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3 pr-16">
         <div>
-          <h1 className="text-xl md:text-2xl font-semibold text-foreground">Painel de métricas</h1>
+          <h1 className="text-xl md:text-2xl font-semibold text-foreground">
+            {!isAdmin && current ? `Métricas de ${current.name}` : 'Painel de métricas'}
+          </h1>
           <p className="text-sm text-muted-foreground">
             Cliques, rolagem e tempo na página, sem dados pessoais e sem bots.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={site}
-            onChange={(e) => chooseSite(e.target.value)}
-            aria-label="Site"
-            className="h-9 max-w-[14rem] cursor-pointer rounded-lg border border-border bg-card px-2 text-sm text-foreground"
-          >
-            {sites.length === 0 && <option value={site}>Portfólio</option>}
-            {sites.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-                {s.views ? ` (${formatNumber(s.views)})` : ''}
-              </option>
-            ))}
-          </select>
-          <div className="flex rounded-lg border border-border bg-card p-1" role="group" aria-label="Período">
-            {PERIODS.map((p) => (
-              <button
-                key={p.days}
-                onClick={() => setDays(p.days)}
-                className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                  days === p.days ? 'bg-accent/15 text-foreground' : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-          <IconButton label="Atualizar" onClick={load}>
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          </IconButton>
+          {isAdmin && (
+            <div className="flex rounded-lg border border-border bg-card p-1" role="group" aria-label="Seção">
+              {([['metrics', 'Métricas'], ['clients', 'Clientes']] as const).map(([key, label]) => (
+                <button
+                  key={key}
+                  onClick={() => setTab(key)}
+                  aria-pressed={tab === key}
+                  className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                    tab === key ? 'bg-accent/15 text-foreground' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          {tab === 'metrics' && (
+            <>
+              {isAdmin && (
+                <select
+                  value={site}
+                  onChange={(e) => chooseSite(e.target.value)}
+                  aria-label="Site"
+                  className="h-9 max-w-[14rem] cursor-pointer rounded-lg border border-border bg-card px-2 text-sm text-foreground"
+                >
+                  {sites.length === 0 && <option value={site}>Portfólio</option>}
+                  {sites.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                      {s.views ? ` (${formatNumber(s.views)})` : ''}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <div className="flex rounded-lg border border-border bg-card p-1" role="group" aria-label="Período">
+                {PERIODS.map((p) => (
+                  <button
+                    key={p.days}
+                    onClick={() => setDays(p.days)}
+                    className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                      days === p.days ? 'bg-accent/15 text-foreground' : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              <IconButton label="Atualizar" onClick={load}>
+                <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+              </IconButton>
+            </>
+          )}
           <IconButton label="Sair" onClick={logout}>
             <LogOut className="h-4 w-4" />
           </IconButton>
         </div>
       </header>
 
-      {error && (
+      {tab === 'clients' && <ClientsManager sites={sites} onSitesChange={loadSites} />}
+
+      {tab === 'metrics' && error && (
         <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-foreground">{error}</div>
       )}
 
-      {data && (
+      {tab === 'metrics' && data && (
         <>
           <section className="grid grid-cols-2 gap-3 md:grid-cols-5">
             <StatTile label="Visualizações" value={formatNumber(data.totals.pageviews)} />
@@ -219,7 +260,7 @@ export function AnalyticsDashboard() {
 
           <ClickHeatmap pages={data.pages} days={days} site={site} origin={siteOrigin} />
 
-          <SessionRecordings days={days} site={site} />
+          <SessionRecordings days={days} site={site} canDelete={isAdmin} />
 
           <section className="grid gap-4 lg:grid-cols-2">
             <Panel title="Páginas e abas">
@@ -259,22 +300,32 @@ export function AnalyticsDashboard() {
         </>
       )}
 
-      {current && <InstallPanel site={current} />}
+      {tab === 'metrics' && isAdmin && current && <InstallPanel site={current} />}
 
-      <footer className="flex flex-wrap items-center gap-2 pb-6 text-xs text-muted-foreground">
-        <input id="ignore-self" type="checkbox" checked={ignoreSelf} onChange={toggleIgnoreSelf} className="accent-[var(--accent)]" />
-        <label htmlFor="ignore-self" className="cursor-pointer">
-          Não contar minhas visitas neste navegador
-        </label>
-      </footer>
+      {isAdmin ? (
+        <footer className="flex flex-wrap items-center gap-2 pb-6 text-xs text-muted-foreground">
+          <input id="ignore-self" type="checkbox" checked={ignoreSelf} onChange={toggleIgnoreSelf} className="accent-[var(--accent)]" />
+          <label htmlFor="ignore-self" className="cursor-pointer">
+            Não contar minhas visitas neste navegador
+          </label>
+        </footer>
+      ) : (
+        current?.origin && (
+          <footer className="pb-6 text-xs text-muted-foreground">
+            Para não contar as suas próprias visitas, abra uma vez neste navegador:{' '}
+            <a href={`${current.origin}/?analytics=ignore`} target="_blank" rel="noreferrer" className="text-accent underline">
+              {current.host}/?analytics=ignore
+            </a>
+          </footer>
+        )
+      )}
     </div>
   )
 }
 
 function InstallPanel({ site }: { site: SiteOption }) {
   const [copied, setCopied] = useState(false)
-  const scriptUrl = `${typeof window === "undefined" ? "" : window.location.origin}/t.js`
-  const snippet = `<script src="${scriptUrl}" async></script>`
+  const snippet = installSnippet()
   const ignoreUrl = site.origin ? `${site.origin}/?analytics=ignore` : null
 
   return (

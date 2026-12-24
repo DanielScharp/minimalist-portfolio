@@ -26,8 +26,11 @@ export type ChunkMeta = {
 export async function saveChunk(meta: ChunkMeta, data: Buffer) {
   const db = await getDb()
 
-  const [existing] = await db.query('SELECT bytes FROM analytics_recordings WHERE session_id = ?', [meta.sid])
-  const used = Number((existing as Row[])[0]?.bytes ?? 0)
+  const [existing] = await db.query('SELECT site, bytes FROM analytics_recordings WHERE session_id = ?', [meta.sid])
+  const current = (existing as Row[])[0]
+  // Um site não pode acrescentar eventos à gravação de outro.
+  if (current && current.site !== meta.site) return false
+  const used = Number(current?.bytes ?? 0)
   if (used + data.length > MAX_SESSION_BYTES) return false
 
   const [result] = await db.execute(
@@ -95,10 +98,10 @@ export async function deleteRecordings(sessionIds: string[]) {
 }
 
 /** Páginas da sessão chegam como "caminho\taba"; vira o nome mostrado no painel. */
-function nomePagina(entrada: string) {
+function nomePagina(site: string, entrada: string) {
   const [path, view] = entrada.split('\t')
   if (!view) return path
-  return rotuloPagina(path, view) ?? `Home · ${view}`
+  return rotuloPagina(site, path, view) ?? `Home · ${view}`
 }
 
 /** Lista as gravações do período, com páginas, cliques e origem vindos das métricas da mesma sessão. */
@@ -116,26 +119,26 @@ export async function listRecordings(site: string, days: number) {
               COUNT(*) AS views,
               MAX(referrer_host) AS referrer
        FROM analytics_pageviews
-       WHERE created_at >= UTC_TIMESTAMP() - INTERVAL ? DAY
+       WHERE site = ? AND created_at >= UTC_TIMESTAMP() - INTERVAL ? DAY
        GROUP BY session_id
      ) pv ON pv.session_id = r.session_id
      LEFT JOIN (
        SELECT p.session_id, COUNT(*) AS clicks
        FROM analytics_clicks c JOIN analytics_pageviews p ON p.id = c.pageview_id
-       WHERE c.created_at >= UTC_TIMESTAMP() - INTERVAL ? DAY
+       WHERE c.site = ? AND p.site = c.site AND c.created_at >= UTC_TIMESTAMP() - INTERVAL ? DAY
        GROUP BY p.session_id
      ) ck ON ck.session_id = r.session_id
      WHERE r.site = ? AND r.started_at >= UTC_TIMESTAMP() - INTERVAL ? DAY
      ORDER BY r.started_at DESC
      LIMIT 200`,
-    [days + 1, days + 1, site, days],
+    [site, days + 1, site, days + 1, site, days],
   )
   return (rows as Row[]).map((r) => ({
     sessionId: String(r.session_id),
     device: String(r.device),
     viewport: `${r.viewport_w}×${r.viewport_h}`,
     entryPath: String(r.entry_path),
-    pages: r.pages ? String(r.pages).split('\n').map(nomePagina) : [],
+    pages: r.pages ? String(r.pages).split('\n').map((entrada) => nomePagina(site, entrada)) : [],
     clicks: Number(r.clicks),
     referrer: r.referrer ? String(r.referrer) : null,
     durationMs: Number(r.duration_ms),
@@ -145,6 +148,14 @@ export async function listRecordings(site: string, days: number) {
 }
 
 export type RecordingSummary = Awaited<ReturnType<typeof listRecordings>>[number]
+
+/** Site dono da gravação (null se ela não existe). */
+export async function getRecordingSite(sessionId: string) {
+  const db = await getDb()
+  const [rows] = await db.query('SELECT site FROM analytics_recordings WHERE session_id = ?', [sessionId])
+  const row = (rows as Row[])[0]
+  return row ? String(row.site) : null
+}
 
 /** Junta todos os lotes de uma sessão numa lista única de eventos do rrweb. */
 export async function getRecordingEvents(sessionId: string) {

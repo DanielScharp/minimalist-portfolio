@@ -1,13 +1,14 @@
 import { rotuloOrcamento } from '@/lib/orcamentos'
 import { getDb } from './db'
+import { MAIN_SITE_ID } from './sites'
 
 /**
  * Nome legível de uma página para o painel. Os orçamentos (/orcamento) chegam
  * só com o id na aba (view); o nome vem do próprio orçamento, no servidor,
  * para os ids não irem parar no código público do painel.
  */
-export function rotuloPagina(path: string, view: string | null) {
-  if (path === '/orcamento' && view) return rotuloOrcamento(view) ?? 'Orçamento (id desconhecido)'
+export function rotuloPagina(site: string, path: string, view: string | null) {
+  if (site === MAIN_SITE_ID && path === '/orcamento' && view) return rotuloOrcamento(view) ?? 'Orçamento (id desconhecido)'
   return null
 }
 
@@ -100,7 +101,7 @@ export async function getSummary(site: string, days: number) {
     pages: pages.map((r) => ({
       path: String(r.path),
       view: r.view ? String(r.view) : null,
-      label: rotuloPagina(String(r.path), r.view ? String(r.view) : null),
+      label: rotuloPagina(site, String(r.path), r.view ? String(r.view) : null),
       views: num(r.views),
       avgDurationMs: num(r.avg_duration),
       avgScroll: num(r.avg_scroll),
@@ -111,7 +112,7 @@ export async function getSummary(site: string, days: number) {
       target: String(r.target),
       path: String(r.path),
       view: r.view ? String(r.view) : null,
-      label: rotuloPagina(String(r.path), r.view ? String(r.view) : null),
+      label: rotuloPagina(site, String(r.path), r.view ? String(r.view) : null),
       clicks: num(r.clicks),
     })),
   }

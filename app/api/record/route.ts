@@ -23,14 +23,14 @@ const reply = (status: number, origin: string | null = null) =>
   new NextResponse(null, { status, headers: corsHeaders(origin) })
 
 export async function OPTIONS(request: Request) {
-  const resolved = resolveSite(request)
+  const resolved = await resolveSite(request)
   return reply(resolved ? 204 : 403, resolved?.origin ?? null)
 }
 
 /** Recebe lotes da gravação de sessão (eventos do rrweb compactados com gzip). */
 export async function POST(request: Request) {
   // Só aceita lotes dos sites cadastrados; o site vem da origem.
-  const resolved = resolveSite(request)
+  const resolved = await resolveSite(request)
   if (!resolved) return reply(403)
   const { site, origin } = resolved
   const status = (code: number) => reply(code, origin)

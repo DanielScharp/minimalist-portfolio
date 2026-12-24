@@ -1,13 +1,22 @@
+import { getDb, isDatabaseConfigured } from './db'
 import { portfolioData } from '@/lib/portfolio-data'
 import { SITE_URL } from '@/lib/seo'
 
 /**
  * Sites cadastrados na central de métricas. Só esses domínios podem enviar
  * eventos para /api/track e /api/record. A lista vem dos projetos do
- * portfólio (liveUrl) e, para sites de clientes ou fora do portfólio, da
- * variável ANALYTICS_SITES no formato "dominio.com.br=Nome, outro.com=Outro".
+ * portfólio (liveUrl), da variável ANALYTICS_SITES, no formato
+ * "dominio.com.br=Nome, outro.com=Outro", e dos sites de clientes cadastrados
+ * pelo painel (tabela analytics_sites).
  */
-export type AnalyticsSite = { id: string; name: string; host: string; origin: string }
+export type AnalyticsSite = {
+  id: string
+  name: string
+  host: string
+  origin: string
+  /** Cadastrado pelo painel (pode ser removido por lá). */
+  managed?: boolean
+}
 
 export const MAIN_SITE_ID = 'portfolio'
 
@@ -56,21 +65,78 @@ function buildRegistry() {
   return sites
 }
 
-let registry: Map<string, AnalyticsSite> | null = null
-function getRegistry() {
-  if (!registry) registry = buildRegistry()
-  return registry
+let fixedRegistry: Map<string, AnalyticsSite> | null = null
+function getFixedRegistry() {
+  if (!fixedRegistry) fixedRegistry = buildRegistry()
+  return fixedRegistry
+}
+
+// Os sites do banco ficam em memória por um minuto: a coleta consulta a lista
+// a cada evento e não pode custar uma leitura no MySQL por requisição.
+const MANAGED_TTL_MS = 60_000
+let managed: { sites: AnalyticsSite[]; expiresAt: number } = { sites: [], expiresAt: 0 }
+
+async function getManagedSites() {
+  if (!isDatabaseConfigured() || managed.expiresAt > Date.now()) return managed.sites
+  try {
+    const db = await getDb()
+    const [rows] = await db.query('SELECT id, name, host FROM analytics_sites ORDER BY name')
+    const sites = (rows as { id: string; name: string; host: string }[]).map((row) => ({
+      id: row.id,
+      name: row.name,
+      host: row.host,
+      origin: `https://${row.host}`,
+      managed: true,
+    }))
+    managed = { sites, expiresAt: Date.now() + MANAGED_TTL_MS }
+  } catch (error) {
+    // Banco fora do ar: segue com a última lista conhecida.
+    console.error('[analytics] falha ao ler os sites:', (error as Error).message)
+  }
+  return managed.sites
+}
+
+/** Chamar depois de cadastrar ou remover um site, para valer na hora. */
+export function refreshManagedSites() {
+  managed.expiresAt = 0
+}
+
+const withoutWww = (host: string) => host.replace(/^www\./, '')
+
+async function findSiteByHost(host: string) {
+  const fixed = getFixedRegistry().get(host)
+  if (fixed) return fixed
+  return (await getManagedSites()).find((site) => site.host === withoutWww(host)) ?? null
 }
 
 /** Lista de sites, um por id (o portfólio com e sem www conta como um só). */
-export function listSites() {
+export async function listSites() {
   const byId = new Map<string, AnalyticsSite>()
-  for (const site of getRegistry().values()) if (!byId.has(site.id)) byId.set(site.id, site)
+  for (const site of [...getFixedRegistry().values(), ...(await getManagedSites())]) {
+    if (!byId.has(site.id)) byId.set(site.id, site)
+  }
   return [...byId.values()]
 }
 
-export function getSite(id: string) {
-  return listSites().find((site) => site.id === id) ?? null
+export async function getSite(id: string) {
+  return (await listSites()).find((site) => site.id === id) ?? null
+}
+
+const DOMAIN = /^(?=.{4,64}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9-]{2,}$/
+
+/**
+ * Prepara o cadastro de um site a partir do que foi digitado (com ou sem
+ * https:// e www). O id vem do domínio inteiro, com "_" no lugar dos pontos:
+ * domínios diferentes nunca dividem o mesmo id, e recadastrar um domínio
+ * recupera o histórico dele.
+ */
+export function parseDomain(input: string) {
+  const host = withoutWww(hostOf(input.trim()) ?? '')
+  return DOMAIN.test(host) ? { host, id: host.replaceAll('.', '_') } : null
+}
+
+export async function isHostRegistered(host: string) {
+  return Boolean((await findSiteByHost(host)) ?? (await findSiteByHost(`www.${host}`)))
 }
 
 /**
@@ -78,7 +144,7 @@ export function getSite(id: string) {
  * Requisições do próprio servidor (ex.: localhost, pré-visualizações da
  * Hostinger) contam como o portfólio. Retorna null para domínios não cadastrados.
  */
-export function resolveSite(request: Request): { site: AnalyticsSite; origin: string } | null {
+export async function resolveSite(request: Request): Promise<{ site: AnalyticsSite; origin: string } | null> {
   const source = request.headers.get('origin') || request.headers.get('referer')
   if (!source) return null
   let origin: URL
@@ -88,12 +154,12 @@ export function resolveSite(request: Request): { site: AnalyticsSite; origin: st
     return null
   }
   const host = origin.host.toLowerCase()
-  const known = getRegistry().get(host)
+  const known = await findSiteByHost(host)
   if (known) return { site: known, origin: origin.origin }
 
   const ownHost = (request.headers.get('x-forwarded-host') || request.headers.get('host') || '').toLowerCase()
   if (host === ownHost) {
-    const main = getSite(MAIN_SITE_ID)
+    const main = await getSite(MAIN_SITE_ID)
     if (main) return { site: main, origin: origin.origin }
   }
   return null
@@ -114,5 +180,5 @@ export function corsHeaders(origin: string | null) {
 /** Lê o parâmetro ?site= das rotas do painel (padrão: o portfólio). */
 export function siteParam(params: URLSearchParams) {
   const id = params.get('site') || MAIN_SITE_ID
-  return /^[a-z0-9-]{1,64}$/.test(id) ? id : MAIN_SITE_ID
+  return /^[a-z0-9_-]{1,64}$/.test(id) ? id : MAIN_SITE_ID
 }

@@ -83,6 +83,27 @@ const SCHEMA = [
     created_at DATETIME NOT NULL,
     UNIQUE KEY uq_chunk (session_id, seq)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+  // Sites de clientes cadastrados pelo painel (os demais vêm do portfólio e de ANALYTICS_SITES).
+  `CREATE TABLE IF NOT EXISTS analytics_sites (
+    id VARCHAR(64) NOT NULL PRIMARY KEY,
+    name VARCHAR(80) NOT NULL,
+    host VARCHAR(64) NOT NULL,
+    created_at DATETIME NOT NULL,
+    UNIQUE KEY uq_site_host (host)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+  // Acessos de clientes: cada um enxerga um único site, só para leitura.
+  `CREATE TABLE IF NOT EXISTS analytics_clients (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    site VARCHAR(64) NOT NULL,
+    email VARCHAR(160) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    session_version INT UNSIGNED NOT NULL DEFAULT 1,
+    active TINYINT(1) NOT NULL DEFAULT 1,
+    last_login_at DATETIME NULL,
+    created_at DATETIME NOT NULL,
+    UNIQUE KEY uq_client_email (email),
+    KEY idx_client_site (site)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 ]
 
 /**
