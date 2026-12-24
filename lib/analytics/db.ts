@@ -104,6 +104,18 @@ const SCHEMA = [
     UNIQUE KEY uq_client_email (email),
     KEY idx_client_site (site)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+  // Contatos gerados pelo site: só o canal, sem número, endereço ou mensagem.
+  `CREATE TABLE IF NOT EXISTS analytics_contacts (
+    pageview_id CHAR(36) NOT NULL,
+    kind VARCHAR(16) NOT NULL,
+    site VARCHAR(64) NOT NULL,
+    session_id CHAR(36) NOT NULL,
+    path VARCHAR(255) NOT NULL,
+    view VARCHAR(64) NULL,
+    created_at DATETIME NOT NULL,
+    PRIMARY KEY (pageview_id, kind),
+    KEY idx_contact_site (site, created_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 ]
 
 /**
@@ -136,6 +148,29 @@ const COLUMN_MIGRATIONS = [
   },
 ]
 
+/**
+ * Recupera contatos de antes da tabela existir, a partir dos cliques já
+ * gravados em links de WhatsApp, telefone e e-mail (formulários não deixavam
+ * registro). Roda só enquanto a tabela está vazia, e repetir não duplica.
+ */
+async function backfillContacts(db: Pool) {
+  const [rows] = await db.query('SELECT 1 FROM analytics_contacts LIMIT 1')
+  if ((rows as unknown[]).length > 0) return
+  await db.query(
+    `INSERT IGNORE INTO analytics_contacts (pageview_id, kind, site, session_id, path, view, created_at)
+     SELECT c.pageview_id,
+            CASE WHEN c.target LIKE '%→ tel:_%' THEN 'phone'
+                 WHEN c.target LIKE '%→ mailto:_%' THEN 'email'
+                 ELSE 'whatsapp' END,
+            c.site, p.session_id, c.path, c.view, c.created_at
+     FROM analytics_clicks c JOIN analytics_pageviews p ON p.id = c.pageview_id
+     WHERE c.target LIKE '%→ tel:_%'
+        OR (c.target LIKE '%→ mailto:_%' AND c.target NOT LIKE '%→ mailto:?%')
+        OR c.target REGEXP 'wa[.]me/([+]?[0-9]|message/)|whatsapp[.]com/send/?[?].*phone=[+]?[0-9]'
+     ORDER BY c.id`,
+  )
+}
+
 async function migrate(db: Pool) {
   for (const statement of SCHEMA) await db.query(statement)
   for (const { table, column, ddl } of COLUMN_MIGRATIONS) {
@@ -146,6 +181,14 @@ async function migrate(db: Pool) {
     )
     if (Number((rows as { total: number }[])[0]?.total) === 0) await db.query(ddl)
   }
+  await addSessionIndex(db)
+  await backfillContacts(db)
+}
+
+/** Usado para achar a origem da visita que gerou cada contato. */
+async function addSessionIndex(db: Pool) {
+  const [rows] = await db.query("SHOW INDEX FROM analytics_pageviews WHERE Key_name = 'idx_pv_session'")
+  if ((rows as unknown[]).length === 0) await db.query('ALTER TABLE analytics_pageviews ADD KEY idx_pv_session (session_id)')
 }
 
 /** Retorna o pool, criando e atualizando as tabelas na primeira chamada. */

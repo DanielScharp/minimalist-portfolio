@@ -1,12 +1,13 @@
 /**
  * t.js: coleta leve e anônima para a central de métricas.
  * Registra visualizações, cliques (posição e elemento), profundidade de
- * rolagem e tempo visível, e carrega a gravação de sessão (t-rec.js).
+ * rolagem, tempo visível e contatos (WhatsApp, telefone, e-mail, formulário), e carrega a gravação de sessão (t-rec.js).
  * Não grava IP, cookies, textos digitados nem dados pessoais.
  *
  * Uso em qualquer site: <script src="https://danielscharp.com.br/t.js" async></script>
  * Opcional: data-record="false" desliga a gravação de sessão nesse site.
  */
+import { contactFromClick, contactFromForm, contactFromUrl, type ContactKind } from './contacts'
 import { applyIgnoreParam, deviceType, scriptOrigin, send, sessionId, shouldTrack, uuid } from './shared'
 
 declare global {
@@ -87,6 +88,7 @@ function start() {
   let pv = uuid()
   let view = currentView()
   let clicks: Click[] = []
+  let contacts: ContactKind[] = []
   let maxScroll = scrollPercent()
   let activeMs = 0
   let visibleSince: number | null = document.visibilityState === 'visible' ? performance.now() : null
@@ -110,6 +112,7 @@ function start() {
       scroll: maxScroll,
       dur: Math.round(elapsed()),
       clicks: clicks.splice(0, 50),
+      contacts: contacts.splice(0),
     })
     dirty = false
     sent = true
@@ -138,6 +141,14 @@ function start() {
     window.setTimeout(() => flush(false), 1_000)
   }
 
+  // Envia na hora: o clique costuma abrir outro aplicativo e a página pode não voltar.
+  const registerContact = (kind: ContactKind | null) => {
+    if (!kind) return
+    if (!contacts.includes(kind)) contacts.push(kind)
+    dirty = true
+    flush(true)
+  }
+
   document.addEventListener(
     'click',
     (event: MouseEvent) => {
@@ -150,10 +161,21 @@ function start() {
         t: describeTarget(event.target as Element | null),
       })
       dirty = true
+      registerContact(contactFromClick(event.target as Element | null))
       if (clicks.length >= MAX_BUFFERED_CLICKS) flush(false)
     },
     { capture: true, passive: true },
   )
+
+  // Só dispara depois que o navegador valida os campos obrigatórios.
+  document.addEventListener('submit', (event) => registerContact(contactFromForm(event.target as Element | null)), true)
+
+  // Botões que abrem o WhatsApp por JavaScript (ex.: formulário de reserva).
+  const originalOpen = window.open
+  window.open = function (this: Window, ...args: Parameters<typeof window.open>) {
+    registerContact(contactFromUrl(String(args[0] ?? '')))
+    return originalOpen.apply(this, args)
+  }
 
   let scrollFrame = 0
   window.addEventListener(

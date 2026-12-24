@@ -1,0 +1,716 @@
+{
+ "/": {
+  "desktop": {
+   "height": 1310,
+   "spots": [
+    {
+     "label": "Início",
+     "weight": 2,
+     "x": 310,
+     "y": 66,
+     "w": 36,
+     "h": 17
+    },
+    {
+     "label": "Cardápio",
+     "weight": 9,
+     "x": 380,
+     "y": 66,
+     "w": 61,
+     "h": 17
+    },
+    {
+     "label": "Encomendas",
+     "weight": 6,
+     "x": 476,
+     "y": 66,
+     "w": 88,
+     "h": 17
+    },
+    {
+     "label": "Pedir pelo WhatsApp",
+     "weight": 10,
+     "contact": "whatsapp",
+     "x": -373,
+     "y": 377,
+     "w": 199,
+     "h": 46
+    },
+    {
+     "label": "Ver cardápio",
+     "weight": 12,
+     "x": -194,
+     "y": 377,
+     "w": 138,
+     "h": 46
+    },
+    {
+     "label": "Pão de fermentação natural",
+     "weight": 3,
+     "x": -353,
+     "y": 780,
+     "w": 333,
+     "h": 270
+    },
+    {
+     "label": "Croissant de manteiga",
+     "weight": 3,
+     "x": 0,
+     "y": 780,
+     "w": 333,
+     "h": 270
+    },
+    {
+     "label": "Bolo de fubá com goiabada",
+     "weight": 3,
+     "x": 353,
+     "y": 780,
+     "w": 333,
+     "h": 270
+    },
+    {
+     "label": "Ligar para a padaria",
+     "weight": 4,
+     "contact": "phone",
+     "x": -389,
+     "y": 1131,
+     "w": 191,
+     "h": 46
+    }
+   ]
+  },
+  "tablet": {
+   "height": 1310,
+   "spots": [
+    {
+     "label": "Início",
+     "weight": 2,
+     "x": 180,
+     "y": 66,
+     "w": 36,
+     "h": 17
+    },
+    {
+     "label": "Cardápio",
+     "weight": 9,
+     "x": 250,
+     "y": 66,
+     "w": 61,
+     "h": 17
+    },
+    {
+     "label": "Encomendas",
+     "weight": 6,
+     "x": 346,
+     "y": 66,
+     "w": 88,
+     "h": 17
+    },
+    {
+     "label": "Pedir pelo WhatsApp",
+     "weight": 10,
+     "contact": "whatsapp",
+     "x": -243,
+     "y": 377,
+     "w": 199,
+     "h": 46
+    },
+    {
+     "label": "Ver cardápio",
+     "weight": 12,
+     "x": -64,
+     "y": 377,
+     "w": 138,
+     "h": 46
+    },
+    {
+     "label": "Pão de fermentação natural",
+     "weight": 3,
+     "x": -267,
+     "y": 780,
+     "w": 247,
+     "h": 270
+    },
+    {
+     "label": "Croissant de manteiga",
+     "weight": 3,
+     "x": 0,
+     "y": 780,
+     "w": 247,
+     "h": 270
+    },
+    {
+     "label": "Bolo de fubá com goiabada",
+     "weight": 3,
+     "x": 267,
+     "y": 780,
+     "w": 247,
+     "h": 270
+    },
+    {
+     "label": "Ligar para a padaria",
+     "weight": 4,
+     "contact": "phone",
+     "x": -259,
+     "y": 1131,
+     "w": 191,
+     "h": 46
+    }
+   ]
+  },
+  "mobile": {
+   "height": 2006,
+   "spots": [
+    {
+     "label": "Início",
+     "weight": 2,
+     "x": 3,
+     "y": 66,
+     "w": 31,
+     "h": 15
+    },
+    {
+     "label": "Cardápio",
+     "weight": 9,
+     "x": 59,
+     "y": 66,
+     "w": 53,
+     "h": 15
+    },
+    {
+     "label": "Encomendas",
+     "weight": 6,
+     "x": 137,
+     "y": 66,
+     "w": 76,
+     "h": 15
+    },
+    {
+     "label": "Pedir pelo WhatsApp",
+     "weight": 10,
+     "contact": "whatsapp",
+     "x": 0,
+     "y": 339,
+     "w": 302,
+     "h": 46
+    },
+    {
+     "label": "Ver cardápio",
+     "weight": 12,
+     "x": 0,
+     "y": 397,
+     "w": 302,
+     "h": 46
+    },
+    {
+     "label": "Pão de fermentação natural",
+     "weight": 3,
+     "x": 0,
+     "y": 820,
+     "w": 350,
+     "h": 270
+    },
+    {
+     "label": "Croissant de manteiga",
+     "weight": 3,
+     "x": 0,
+     "y": 1110,
+     "w": 350,
+     "h": 270
+    },
+    {
+     "label": "Bolo de fubá com goiabada",
+     "weight": 3,
+     "x": 0,
+     "y": 1400,
+     "w": 350,
+     "h": 270
+    },
+    {
+     "label": "Ligar para a padaria",
+     "weight": 4,
+     "contact": "phone",
+     "x": -54,
+     "y": 1766,
+     "w": 191,
+     "h": 46
+    }
+   ]
+  }
+ },
+ "/cardapio": {
+  "desktop": {
+   "height": 1180,
+   "spots": [
+    {
+     "label": "Início",
+     "weight": 2,
+     "x": 310,
+     "y": 66,
+     "w": 36,
+     "h": 17
+    },
+    {
+     "label": "Cardápio",
+     "weight": 9,
+     "x": 380,
+     "y": 66,
+     "w": 61,
+     "h": 17
+    },
+    {
+     "label": "Encomendas",
+     "weight": 6,
+     "x": 476,
+     "y": 66,
+     "w": 88,
+     "h": 17
+    },
+    {
+     "label": "Pão de fermentação natural",
+     "weight": 2,
+     "x": -353,
+     "y": 360,
+     "w": 333,
+     "h": 270
+    },
+    {
+     "label": "Croissant de manteiga",
+     "weight": 2,
+     "x": 0,
+     "y": 360,
+     "w": 333,
+     "h": 270
+    },
+    {
+     "label": "Bolo de fubá com goiabada",
+     "weight": 2,
+     "x": 353,
+     "y": 360,
+     "w": 333,
+     "h": 270
+    },
+    {
+     "label": "Pão de queijo",
+     "weight": 2,
+     "x": -353,
+     "y": 650,
+     "w": 333,
+     "h": 270
+    },
+    {
+     "label": "Sonho de creme",
+     "weight": 2,
+     "x": 0,
+     "y": 650,
+     "w": 333,
+     "h": 270
+    },
+    {
+     "label": "Café coado",
+     "weight": 2,
+     "x": 353,
+     "y": 650,
+     "w": 333,
+     "h": 270
+    },
+    {
+     "label": "Pedir pelo WhatsApp",
+     "weight": 10,
+     "contact": "whatsapp",
+     "x": -385,
+     "y": 1001,
+     "w": 199,
+     "h": 46
+    }
+   ]
+  },
+  "tablet": {
+   "height": 1180,
+   "spots": [
+    {
+     "label": "Início",
+     "weight": 2,
+     "x": 180,
+     "y": 66,
+     "w": 36,
+     "h": 17
+    },
+    {
+     "label": "Cardápio",
+     "weight": 9,
+     "x": 250,
+     "y": 66,
+     "w": 61,
+     "h": 17
+    },
+    {
+     "label": "Encomendas",
+     "weight": 6,
+     "x": 346,
+     "y": 66,
+     "w": 88,
+     "h": 17
+    },
+    {
+     "label": "Pão de fermentação natural",
+     "weight": 2,
+     "x": -267,
+     "y": 360,
+     "w": 247,
+     "h": 270
+    },
+    {
+     "label": "Croissant de manteiga",
+     "weight": 2,
+     "x": 0,
+     "y": 360,
+     "w": 247,
+     "h": 270
+    },
+    {
+     "label": "Bolo de fubá com goiabada",
+     "weight": 2,
+     "x": 267,
+     "y": 360,
+     "w": 247,
+     "h": 270
+    },
+    {
+     "label": "Pão de queijo",
+     "weight": 2,
+     "x": -267,
+     "y": 650,
+     "w": 247,
+     "h": 270
+    },
+    {
+     "label": "Sonho de creme",
+     "weight": 2,
+     "x": 0,
+     "y": 650,
+     "w": 247,
+     "h": 270
+    },
+    {
+     "label": "Café coado",
+     "weight": 2,
+     "x": 267,
+     "y": 650,
+     "w": 247,
+     "h": 270
+    },
+    {
+     "label": "Pedir pelo WhatsApp",
+     "weight": 10,
+     "contact": "whatsapp",
+     "x": -255,
+     "y": 1001,
+     "w": 199,
+     "h": 46
+    }
+   ]
+  },
+  "mobile": {
+   "height": 2416,
+   "spots": [
+    {
+     "label": "Início",
+     "weight": 2,
+     "x": 3,
+     "y": 66,
+     "w": 31,
+     "h": 15
+    },
+    {
+     "label": "Cardápio",
+     "weight": 9,
+     "x": 59,
+     "y": 66,
+     "w": 53,
+     "h": 15
+    },
+    {
+     "label": "Encomendas",
+     "weight": 6,
+     "x": 137,
+     "y": 66,
+     "w": 76,
+     "h": 15
+    },
+    {
+     "label": "Pão de fermentação natural",
+     "weight": 2,
+     "x": 0,
+     "y": 360,
+     "w": 350,
+     "h": 270
+    },
+    {
+     "label": "Croissant de manteiga",
+     "weight": 2,
+     "x": 0,
+     "y": 650,
+     "w": 350,
+     "h": 270
+    },
+    {
+     "label": "Bolo de fubá com goiabada",
+     "weight": 2,
+     "x": 0,
+     "y": 940,
+     "w": 350,
+     "h": 270
+    },
+    {
+     "label": "Pão de queijo",
+     "weight": 2,
+     "x": 0,
+     "y": 1230,
+     "w": 350,
+     "h": 270
+    },
+    {
+     "label": "Sonho de creme",
+     "weight": 2,
+     "x": 0,
+     "y": 1520,
+     "w": 350,
+     "h": 270
+    },
+    {
+     "label": "Café coado",
+     "weight": 2,
+     "x": 0,
+     "y": 1810,
+     "w": 350,
+     "h": 270
+    },
+    {
+     "label": "Pedir pelo WhatsApp",
+     "weight": 10,
+     "contact": "whatsapp",
+     "x": -50,
+     "y": 2197,
+     "w": 199,
+     "h": 46
+    }
+   ]
+  }
+ },
+ "/encomendas": {
+  "desktop": {
+   "height": 916,
+   "spots": [
+    {
+     "label": "Início",
+     "weight": 2,
+     "x": 310,
+     "y": 66,
+     "w": 36,
+     "h": 17
+    },
+    {
+     "label": "Cardápio",
+     "weight": 9,
+     "x": 380,
+     "y": 66,
+     "w": 61,
+     "h": 17
+    },
+    {
+     "label": "Encomendas",
+     "weight": 6,
+     "x": 476,
+     "y": 66,
+     "w": 88,
+     "h": 17
+    },
+    {
+     "label": "Seu nome",
+     "weight": 6,
+     "x": -240,
+     "y": 247,
+     "w": 560,
+     "h": 44
+    },
+    {
+     "label": "Seu e-mail",
+     "weight": 5,
+     "x": -240,
+     "y": 305,
+     "w": 560,
+     "h": 44
+    },
+    {
+     "label": "O que você precisa e para quando?",
+     "weight": 6,
+     "x": -240,
+     "y": 401,
+     "w": 560,
+     "h": 120
+    },
+    {
+     "label": "Enviar pedido de orçamento",
+     "weight": 7,
+     "contact": "form",
+     "x": -395,
+     "y": 498,
+     "w": 250,
+     "h": 46
+    },
+    {
+     "label": "Falar no WhatsApp",
+     "weight": 6,
+     "contact": "whatsapp",
+     "x": -392,
+     "y": 737,
+     "w": 185,
+     "h": 46
+    }
+   ]
+  },
+  "tablet": {
+   "height": 1100,
+   "spots": [
+    {
+     "label": "Início",
+     "weight": 2,
+     "x": 180,
+     "y": 66,
+     "w": 36,
+     "h": 17
+    },
+    {
+     "label": "Cardápio",
+     "weight": 9,
+     "x": 250,
+     "y": 66,
+     "w": 61,
+     "h": 17
+    },
+    {
+     "label": "Encomendas",
+     "weight": 6,
+     "x": 346,
+     "y": 66,
+     "w": 88,
+     "h": 17
+    },
+    {
+     "label": "Seu nome",
+     "weight": 6,
+     "x": -110,
+     "y": 247,
+     "w": 560,
+     "h": 44
+    },
+    {
+     "label": "Seu e-mail",
+     "weight": 5,
+     "x": -110,
+     "y": 305,
+     "w": 560,
+     "h": 44
+    },
+    {
+     "label": "O que você precisa e para quando?",
+     "weight": 6,
+     "x": -110,
+     "y": 401,
+     "w": 560,
+     "h": 120
+    },
+    {
+     "label": "Enviar pedido de orçamento",
+     "weight": 7,
+     "contact": "form",
+     "x": -265,
+     "y": 498,
+     "w": 250,
+     "h": 46
+    },
+    {
+     "label": "Falar no WhatsApp",
+     "weight": 6,
+     "contact": "whatsapp",
+     "x": -262,
+     "y": 737,
+     "w": 185,
+     "h": 46
+    }
+   ]
+  },
+  "mobile": {
+   "height": 1038,
+   "spots": [
+    {
+     "label": "Início",
+     "weight": 2,
+     "x": 3,
+     "y": 66,
+     "w": 31,
+     "h": 15
+    },
+    {
+     "label": "Cardápio",
+     "weight": 9,
+     "x": 59,
+     "y": 66,
+     "w": 53,
+     "h": 15
+    },
+    {
+     "label": "Encomendas",
+     "weight": 6,
+     "x": 137,
+     "y": 66,
+     "w": 76,
+     "h": 15
+    },
+    {
+     "label": "Seu nome",
+     "weight": 6,
+     "x": 0,
+     "y": 293,
+     "w": 350,
+     "h": 44
+    },
+    {
+     "label": "Seu e-mail",
+     "weight": 5,
+     "x": 0,
+     "y": 351,
+     "w": 350,
+     "h": 44
+    },
+    {
+     "label": "O que você precisa e para quando?",
+     "weight": 6,
+     "x": 0,
+     "y": 447,
+     "w": 350,
+     "h": 120
+    },
+    {
+     "label": "Enviar pedido de orçamento",
+     "weight": 7,
+     "contact": "form",
+     "x": -50,
+     "y": 544,
+     "w": 250,
+     "h": 46
+    },
+    {
+     "label": "Falar no WhatsApp",
+     "weight": 6,
+     "contact": "whatsapp",
+     "x": -57,
+     "y": 798,
+     "w": 185,
+     "h": 46
+    }
+   ]
+  }
+ }
+}
