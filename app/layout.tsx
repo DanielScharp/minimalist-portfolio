@@ -7,8 +7,9 @@ import './globals.css'
 
 const CLARITY_PROJECT_ID = 'zv0nfx0mt1'
 
+// O painel fica de fora: mostra dados de clientes, que não devem ir para o Clarity.
 const clarityScript = `
-(function(c,l,a,r,i,t,y){
+if(location.pathname.indexOf('/painel')!==0)(function(c,l,a,r,i,t,y){
     c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
     t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);

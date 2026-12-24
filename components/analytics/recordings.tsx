@@ -5,26 +5,15 @@ import { Loader2, Play, Trash2, X } from 'lucide-react'
 import 'rrweb-player/dist/style.css'
 import type { RecordingSummary } from '@/lib/analytics/recordings'
 import { Panel } from './dashboard'
-import { formatDuration } from './format'
+import { formatDateTime, formatDuration } from './format'
 
 const DEVICE_LABELS: Record<string, string> = { desktop: 'Desktop', tablet: 'Tablet', mobile: 'Celular' }
-
-function formatDateTime(utc: string) {
-  const date = new Date(`${utc.replace(' ', 'T')}Z`)
-  return date.toLocaleString('pt-BR', {
-    timeZone: 'America/Sao_Paulo',
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-}
 
 function formatBytes(bytes: number) {
   return bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
 }
 
-export function SessionRecordings({ days, site }: { days: number; site: string }) {
+export function SessionRecordings({ days, site, canDelete }: { days: number; site: string; canDelete: boolean }) {
   const [recordings, setRecordings] = useState<RecordingSummary[]>([])
   const [retentionDays, setRetentionDays] = useState(30)
   const [loading, setLoading] = useState(true)
@@ -111,7 +100,7 @@ export function SessionRecordings({ days, site }: { days: number; site: string }
         </div>
       )}
 
-      {playing && <ReplayModal recording={playing} onClose={() => setPlaying(null)} onDelete={remove} />}
+      {playing && <ReplayModal recording={playing} onClose={() => setPlaying(null)} onDelete={canDelete ? remove : undefined} />}
     </Panel>
   )
 }
@@ -123,7 +112,7 @@ function ReplayModal({
 }: {
   recording: RecordingSummary
   onClose: () => void
-  onDelete: (sessionId: string) => void
+  onDelete?: (sessionId: string) => void
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
@@ -190,17 +179,19 @@ function ReplayModal({
             </p>
           </div>
           <div className="flex gap-2">
-            <button
-              onClick={() => (confirming ? onDelete(recording.sessionId) : setConfirming(true))}
-              onBlur={() => setConfirming(false)}
-              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs transition-colors ${
-                confirming
-                  ? 'border-destructive text-destructive'
-                  : 'border-border text-muted-foreground hover:text-destructive'
-              }`}
-            >
-              <Trash2 className="h-4 w-4" /> {confirming ? 'Confirmar exclusão' : 'Apagar'}
-            </button>
+            {onDelete && (
+              <button
+                onClick={() => (confirming ? onDelete(recording.sessionId) : setConfirming(true))}
+                onBlur={() => setConfirming(false)}
+                className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs transition-colors ${
+                  confirming
+                    ? 'border-destructive text-destructive'
+                    : 'border-border text-muted-foreground hover:text-destructive'
+                }`}
+              >
+                <Trash2 className="h-4 w-4" /> {confirming ? 'Confirmar exclusão' : 'Apagar'}
+              </button>
+            )}
             <button
               onClick={onClose}
               aria-label="Fechar"

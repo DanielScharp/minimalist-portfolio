@@ -22,3 +22,15 @@ export function pageUrl(path: string, view: string | null) {
   if (path === '/orcamento' && view) return `/orcamento?id=${encodeURIComponent(view)}`
   return path
 }
+
+/** Data do banco (UTC) no horário de Brasília. */
+export function formatDateTime(utc: string) {
+  const date = new Date(`${utc.replace(' ', 'T')}Z`)
+  return date.toLocaleString('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}

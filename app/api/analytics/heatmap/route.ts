@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server'
-import { isAuthenticated } from '@/lib/analytics/auth'
+import { allowedSite, getAccess } from '@/lib/analytics/auth'
 import { isDatabaseConfigured } from '@/lib/analytics/db'
 import { clampDays, getHeatmap, getScrollReach } from '@/lib/analytics/queries'
-import { siteParam } from '@/lib/analytics/sites'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -10,7 +9,8 @@ export const dynamic = 'force-dynamic'
 const DEVICES = ['mobile', 'tablet', 'desktop']
 
 export async function GET(request: Request) {
-  if (!(await isAuthenticated())) return NextResponse.json({ message: 'Não autorizado.' }, { status: 401 })
+  const access = await getAccess()
+  if (!access) return NextResponse.json({ message: 'Não autorizado.' }, { status: 401 })
   if (!isDatabaseConfigured()) return NextResponse.json({ points: [], reach: [], pageHeight: 0 })
 
   const params = new URL(request.url).searchParams
@@ -22,7 +22,7 @@ export async function GET(request: Request) {
 
   try {
     const filters = {
-      site: siteParam(params),
+      site: allowedSite(access, params),
       path,
       view: params.get('view') || null,
       device,

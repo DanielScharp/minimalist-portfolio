@@ -6,6 +6,8 @@ import { Lock } from 'lucide-react'
 
 export function LoginForm() {
   const router = useRouter()
+  const [asAdmin, setAsAdmin] = useState(false)
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -18,7 +20,7 @@ export function LoginForm() {
       const response = await fetch('/api/analytics/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify(asAdmin ? { password } : { email, password }),
       })
       if (!response.ok) {
         const data = await response.json().catch(() => ({}))
@@ -43,6 +45,21 @@ export function LoginForm() {
         </div>
       </div>
       <form onSubmit={handleSubmit} className="space-y-3">
+        {!asAdmin && (
+          <>
+            <label htmlFor="analytics-email" className="sr-only">E-mail</label>
+            <input
+              id="analytics-email"
+              type="email"
+              autoComplete="username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="E-mail"
+              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-accent"
+              required
+            />
+          </>
+        )}
         <label htmlFor="analytics-password" className="sr-only">Senha</label>
         <input
           id="analytics-password"
@@ -61,6 +78,16 @@ export function LoginForm() {
           className="w-full cursor-pointer rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {loading ? 'Entrando...' : 'Entrar'}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setAsAdmin(!asAdmin)
+            setError(null)
+          }}
+          className="w-full cursor-pointer text-center text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          {asAdmin ? 'Entrar como cliente' : 'Entrar como administrador'}
         </button>
       </form>
     </div>

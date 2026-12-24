@@ -40,7 +40,7 @@ export function ClickHeatmap({
   const frameRef = useRef<HTMLIFrameElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  const page = pages[selected] ?? { path: '/', view: 'sobre' }
+  const page = pages[selected] ?? { path: '/', view: origin ? null : 'sobre' }
   const width = FRAME_WIDTH[device]
 
   useEffect(() => {
@@ -125,7 +125,7 @@ export function ClickHeatmap({
             className="max-w-[14rem] cursor-pointer rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-foreground"
             aria-label="Página"
           >
-            {pages.length === 0 && <option value={0}>Home · sobre</option>}
+            {pages.length === 0 && <option value={0}>{origin ? 'Home' : 'Home · sobre'}</option>}
             {pages.map((p, i) => (
               <option key={`${p.path}|${p.view}`} value={i}>
                 {pageLabel(p.path, p.view, p.label)}

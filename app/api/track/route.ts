@@ -39,13 +39,13 @@ const reply = (status: number, origin: string | null = null) =>
 
 /** Pré-verificação CORS (navegadores antigos ou envio com outro Content-Type). */
 export async function OPTIONS(request: Request) {
-  const resolved = resolveSite(request)
+  const resolved = await resolveSite(request)
   return reply(resolved ? 204 : 403, resolved?.origin ?? null)
 }
 
 export async function POST(request: Request) {
   // Só aceita eventos dos sites cadastrados; o site vem da origem, não do corpo.
-  const resolved = resolveSite(request)
+  const resolved = await resolveSite(request)
   if (!resolved) return reply(403)
   const { site, origin } = resolved
 
